@@ -12,6 +12,7 @@ export function aProducto(fila: FilaProductoConCategoria, usuario: Usuario): Pro
     codigoBarras: fila.codigoBarras,
     categoria: fila.categoriaId && fila.categoriaNombre ? { id: fila.categoriaId, nombre: fila.categoriaNombre } : null,
     precioVenta: fila.precioVenta,
+    precioEfectivo: fila.precioEfectivo,
     stock: fila.stock,
     stockMinimo: fila.stockMinimo,
     controlaStock: fila.controlaStock,
@@ -23,6 +24,6 @@ export function aProducto(fila: FilaProductoConCategoria, usuario: Usuario): Pro
     creadoEn: fila.creadoEn.toISOString(),
     actualizadoEn: fila.actualizadoEn.toISOString(),
   };
-  if (tienePermiso(usuario.rol, 'productos.ver_costos')) producto.precioCosto = fila.precioCosto;
+  if (tienePermiso(usuario, 'productos.ver_costos')) producto.precioCosto = fila.precioCosto;
   return producto;
 }

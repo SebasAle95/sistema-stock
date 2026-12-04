@@ -30,6 +30,8 @@ export const modelos = pgTable(
     categoriaId: uuid().references(() => categorias.id, { onDelete: 'set null' }),
     /** Precio, costo y stock mínimo con que se crean sus combinaciones. Cambiarlos acá los cambia en todas. */
     precioVenta: dinero().notNull(),
+    /** Funcionalidad "precio-efectivo": lo que se cobra si paga en efectivo. null: el de lista. */
+    precioEfectivo: dinero(),
     precioCosto: dinero(),
     stockMinimo: integer().notNull().default(0),
     creadoEn: fecha().notNull().defaultNow(),
@@ -50,7 +52,10 @@ export const productos = pgTable(
     /** Opcional: los productos sin código se buscan por nombre o con botón rápido. */
     codigoBarras: text().unique(),
     categoriaId: uuid().references(() => categorias.id, { onDelete: 'set null' }),
+    /** Precio de lista. */
     precioVenta: dinero().notNull(),
+    /** Funcionalidad "precio-efectivo": lo que se cobra si paga en efectivo. null: el de lista. */
+    precioEfectivo: dinero(),
     precioCosto: dinero(),
     /**
      * Stock actual. Nunca se edita directo: cambia junto con un registro en

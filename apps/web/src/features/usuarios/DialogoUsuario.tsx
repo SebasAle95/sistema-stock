@@ -1,5 +1,6 @@
 'use client';
 
+import LockResetOutlinedIcon from '@mui/icons-material/LockResetOutlined';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -20,15 +21,21 @@ import {
   esquemaCrearUsuario,
   esquemaEditarUsuario,
   nombresDeRoles,
+  PERMISOS_ASIGNABLES,
+  permisosDelRol,
+  ROL_ADMINISTRADOR,
   ROLES,
+  tieneFuncionalidad,
   type DatosEditarUsuario,
   type ErroresDeCampos,
+  type Permiso,
   type Rol,
   type Usuario,
 } from '@stock/shared';
 import { useState, type FormEvent } from 'react';
 import { api, ErrorDeApi, mensajeDeError } from '@/lib/apiClient';
 import { CampoPasswordTemporal } from './CampoPasswordTemporal';
+import { mismosPermisos, SelectorPermisos } from './SelectorPermisos';
 
 interface Props {
   /** Usuario a editar. Si no se pasa, el diálogo crea uno nuevo. */
@@ -37,18 +44,39 @@ interface Props {
   esUnoMismo?: boolean;
   alCerrar: () => void;
   alGuardar: (mensaje: string) => void;
+  /** Al editar a otro usuario: abre el blanqueo de su contraseña. */
+  alBlanquear?: () => void;
 }
 
-export function DialogoUsuario({ usuario, esUnoMismo = false, alCerrar, alGuardar }: Props) {
+/** Permisos por usuario y blanqueo desde acá: solo en los clientes con la funcionalidad "permisos". */
+const conPermisos = tieneFuncionalidad('permisos');
+
+/** Funcionalidad "ingreso-con-correo": DNI y correo para ingresar (que se puede corregir). */
+const conCorreo = tieneFuncionalidad('ingreso-con-correo');
+
+/** Los permisos que se pueden elegir, de los que tiene (o, si es nuevo, de los de su rol). */
+const asignables = (permisos: readonly Permiso[]) => PERMISOS_ASIGNABLES.filter((p) => permisos.includes(p));
+
+export function DialogoUsuario({ usuario, esUnoMismo = false, alCerrar, alGuardar, alBlanquear }: Props) {
   const editando = Boolean(usuario);
 
   const [valores, setValores] = useState({
     nombre: usuario?.nombre ?? '',
     usuario: usuario?.usuario ?? '',
+    dni: usuario?.dni ?? '',
     rol: (usuario?.rol ?? 'vendedor') as Rol,
     activo: usuario?.activo ?? true,
     passwordTemporal: '',
   });
+  const [permisos, setPermisos] = useState<Permiso[]>(asignables(usuario?.permisos ?? permisosDelRol('vendedor')));
+  const esAdministrador = valores.rol === ROL_ADMINISTRADOR;
+  const eligePermisos = conPermisos && !esAdministrador;
+
+  function cambiarRol(rol: Rol) {
+    cambiar('rol', rol);
+    // Al cambiar de rol, arranca con los permisos de ese rol.
+    setPermisos(asignables(permisosDelRol(rol)));
+  }
   const [errores, setErrores] = useState<ErroresDeCampos>({});
   const [mensaje, setMensaje] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
@@ -59,7 +87,11 @@ export function DialogoUsuario({ usuario, esUnoMismo = false, alCerrar, alGuarda
   }
 
   async function guardarNuevo() {
-    const validacion = esquemaCrearUsuario.safeParse(valores);
+    const validacion = esquemaCrearUsuario.safeParse({
+      ...valores,
+      dni: conCorreo ? valores.dni : undefined,
+      permisos: eligePermisos ? permisos : undefined,
+    });
     if (!validacion.success) return setErrores(erroresDeCampos(validacion.error));
 
     const creado = await api.post<Usuario>('/usuarios', validacion.data);
@@ -72,6 +104,9 @@ export function DialogoUsuario({ usuario, esUnoMismo = false, alCerrar, alGuarda
     if (valores.nombre !== original.nombre) cambios.nombre = valores.nombre;
     if (valores.rol !== original.rol) cambios.rol = valores.rol;
     if (valores.activo !== original.activo) cambios.activo = valores.activo;
+    if (conCorreo && valores.usuario.trim().toLowerCase() !== original.usuario) cambios.usuario = valores.usuario;
+    if (conCorreo && (valores.dni.replace(/[.\s-]/g, '') || null) !== original.dni) cambios.dni = valores.dni;
+    if (eligePermisos && !mismosPermisos(permisos, asignables(original.permisos))) cambios.permisos = permisos;
     if (Object.keys(cambios).length === 0) return alCerrar();
 
     const validacion = esquemaEditarUsuario.safeParse(cambios);
@@ -98,7 +133,7 @@ export function DialogoUsuario({ usuario, esUnoMismo = false, alCerrar, alGuarda
   }
 
   return (
-    <Dialog open onClose={enviando ? undefined : alCerrar} fullWidth maxWidth="xs">
+    <Dialog open onClose={enviando ? undefined : alCerrar} fullWidth maxWidth={eligePermisos ? 'sm' : 'xs'}>
       <Box component="form" noValidate onSubmit={enviar}>
         <DialogTitle>{editando ? 'Editar usuario' : 'Nuevo usuario'}</DialogTitle>
         <DialogContent>
@@ -115,17 +150,48 @@ export function DialogoUsuario({ usuario, esUnoMismo = false, alCerrar, alGuarda
               helperText={errores.nombre}
             />
 
-            <TextField
-              label="Usuario para ingresar"
-              fullWidth
-              disabled={editando}
-              autoComplete="off"
-              value={valores.usuario}
-              onChange={(e) => cambiar('usuario', e.target.value)}
-              error={Boolean(errores.usuario)}
-              helperText={errores.usuario ?? (editando ? 'El usuario no se puede cambiar.' : 'Por ejemplo: juan.perez')}
-              slotProps={{ htmlInput: { autoCapitalize: 'none', spellCheck: false } }}
-            />
+            {conCorreo && (
+              <TextField
+                label="DNI"
+                fullWidth
+                autoComplete="off"
+                value={valores.dni}
+                onChange={(e) => cambiar('dni', e.target.value)}
+                error={Boolean(errores.dni)}
+                helperText={errores.dni ?? 'Opcional.'}
+                slotProps={{ htmlInput: { inputMode: 'numeric' } }}
+              />
+            )}
+
+            {conCorreo ? (
+              <TextField
+                label="Correo"
+                fullWidth
+                autoComplete="off"
+                value={valores.usuario}
+                onChange={(e) => cambiar('usuario', e.target.value)}
+                error={Boolean(errores.usuario)}
+                helperText={
+                  errores.usuario ??
+                  (editando
+                    ? 'Ingresa con este correo. Si lo cambiás, pasa a ingresar con el nuevo.'
+                    : 'Con este correo va a ingresar al sistema.')
+                }
+                slotProps={{ htmlInput: { inputMode: 'email', autoCapitalize: 'none', spellCheck: false } }}
+              />
+            ) : (
+              <TextField
+                label="Usuario para ingresar"
+                fullWidth
+                disabled={editando}
+                autoComplete="off"
+                value={valores.usuario}
+                onChange={(e) => cambiar('usuario', e.target.value)}
+                error={Boolean(errores.usuario)}
+                helperText={errores.usuario ?? (editando ? 'El usuario no se puede cambiar.' : 'Por ejemplo: juan.perez')}
+                slotProps={{ htmlInput: { autoCapitalize: 'none', spellCheck: false } }}
+              />
+            )}
 
             <TextField
               select
@@ -133,7 +199,7 @@ export function DialogoUsuario({ usuario, esUnoMismo = false, alCerrar, alGuarda
               fullWidth
               disabled={esUnoMismo}
               value={valores.rol}
-              onChange={(e) => cambiar('rol', e.target.value as Rol)}
+              onChange={(e) => cambiarRol(e.target.value as Rol)}
               error={Boolean(errores.rol)}
               helperText={errores.rol ?? (esUnoMismo ? 'No podés cambiar tu propio rol.' : descripcionesDeRoles[valores.rol])}
             >
@@ -143,6 +209,10 @@ export function DialogoUsuario({ usuario, esUnoMismo = false, alCerrar, alGuarda
                 </MenuItem>
               ))}
             </TextField>
+
+            {eligePermisos && (
+              <SelectorPermisos rol={valores.rol} valor={permisos} alCambiar={setPermisos} deshabilitado={enviando} />
+            )}
 
             {!editando && (
               <CampoPasswordTemporal
@@ -174,6 +244,11 @@ export function DialogoUsuario({ usuario, esUnoMismo = false, alCerrar, alGuarda
           </Stack>
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2 }}>
+          {conPermisos && editando && !esUnoMismo && alBlanquear && (
+            <Button startIcon={<LockResetOutlinedIcon />} onClick={alBlanquear} disabled={enviando} sx={{ mr: 'auto' }}>
+              Blanquear contraseña
+            </Button>
+          )}
           <Button color="inherit" onClick={alCerrar} disabled={enviando}>
             Cancelar
           </Button>

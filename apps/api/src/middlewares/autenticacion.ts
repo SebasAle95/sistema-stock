@@ -37,11 +37,11 @@ export function requiereSesion(opciones: OpcionesSesion = {}): RequestHandler {
   };
 }
 
-/** Exige que el rol del usuario tenga el permiso. Usar siempre después de `requiereSesion`. */
+/** Exige que el usuario tenga el permiso (el de su rol o uno que le dio un administrador). Usar siempre después de `requiereSesion`. */
 export function requierePermiso(permiso: Permiso): RequestHandler {
   return (req, _res, next) => {
     const usuario = usuarioActual(req);
-    if (!tienePermiso(usuario.rol, permiso)) throw errores.prohibido();
+    if (!tienePermiso(usuario, permiso)) throw errores.prohibido();
     next();
   };
 }

@@ -21,7 +21,7 @@ La configuración de cada uno está en [`packages/shared/src/config/clientes/`](
 | Cliente | `CLIENTE` | Dominio | Instalación | Puertos (HTTP/HTTPS) | Funcionalidades extra |
 |---|---|---|---|---|---|
 | La Frontera Fútbol 5 (cantina) | `la-frontera` | stock.hardhouse.com.ar | `/opt/stock` · proyecto `stock` | 8081 / 8444 | — |
-| Bella Esencia (indumentaria) | `bella-esencia` | a definir | `/opt/stock-bella-esencia` · proyecto `stock-bella-esencia` | 8082 / 8445 | `variantes`, `etiquetas`, `devoluciones` |
+| Bella Esencia (indumentaria) | `bella-esencia` | a definir | `/opt/stock-bella-esencia` · proyecto `stock-bella-esencia` | 8082 / 8445 | `variantes`, `etiquetas`, `devoluciones`, `permisos`, `logo-a-inicio`, `precio-efectivo`, `ingreso-con-correo`, `inicio-completo` |
 
 Al sumar un cliente, agregalo a esta tabla con puertos que no use nadie.
 
@@ -34,6 +34,11 @@ Se prenden en la configuración del cliente (`funcionalidades: [...]`). Apagadas
 | `variantes` | Productos con talles y colores: cada combinación con su stock y su código de barras (indumentaria). Ver abajo. |
 | `etiquetas` | Pantalla para imprimir etiquetas con código de barras (hoja A4 de 24 o rollo de 50 × 25 mm) y códigos internos para lo que no trae. |
 | `devoluciones` | Cambios y devoluciones de lo vendido, con vuelta al stock. |
+| `permisos` | Permisos por usuario: el administrador le da o le quita permisos a cada vendedor (Usuarios → Editar). La contraseña se "blanquea", también desde Editar usuario. Sin esta funcionalidad, cada usuario tiene exactamente los permisos de su rol. |
+| `logo-a-inicio` | El logo y el nombre del negocio, en la barra superior, llevan a Inicio. |
+| `precio-efectivo` | Cada producto (y cada modelo) tiene, además del precio de lista, un precio en efectivo opcional. Si el cliente paga en efectivo se cobra ese; con cualquier otro medio, el de lista. El servidor decide el precio, y el cobro muestra los dos totales. |
+| `ingreso-con-correo` | Los usuarios nuevos ingresan con su correo (los que ya existían siguen con su usuario) y la ficha tiene DNI, opcional y sin repetirse. |
+| `inicio-completo` | Inicio con la caja y las ventas del día (la recaudación, solo con "Ver totales"), lo agotado y lo que está por agotarse agrupado por modelo, y lo más vendido de los últimos 7 días. |
 
 ### Talles y colores (`variantes`)
 

@@ -5,11 +5,14 @@ import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import { erroresDeCampos, esquemaLogin, type ErroresDeCampos, type Usuario } from '@stock/shared';
+import { erroresDeCampos, esquemaLogin, tieneFuncionalidad, type ErroresDeCampos, type Usuario } from '@stock/shared';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { api, mensajeDeError } from '@/lib/apiClient';
 import { CampoPassword } from './CampoPassword';
+
+/** Funcionalidad "ingreso-con-correo": se ingresa con el correo (o el usuario, los que ya existían). */
+const conCorreo = tieneFuncionalidad('ingreso-con-correo');
 
 /** Solo permite volver a rutas internas (evita redirecciones a otros sitios). */
 function destinoSeguro(siguiente: string | null): string {
@@ -61,7 +64,7 @@ export function FormularioLogin() {
       {mensaje && <Alert severity="error">{mensaje}</Alert>}
 
       <TextField
-        label="Usuario"
+        label={conCorreo ? 'Correo o usuario' : 'Usuario'}
         name="usuario"
         autoComplete="username"
         autoCapitalize="none"

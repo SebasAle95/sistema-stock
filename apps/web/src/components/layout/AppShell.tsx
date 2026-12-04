@@ -8,14 +8,19 @@ import Drawer from '@mui/material/Drawer';
 import IconButton from '@mui/material/IconButton';
 import Toolbar from '@mui/material/Toolbar';
 import Typography from '@mui/material/Typography';
-import { negocio, type ConfigNegocio } from '@stock/shared';
+import { negocio, tieneFuncionalidad, type ConfigNegocio } from '@stock/shared';
 import Image from 'next/image';
+import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
+import { IndicadorEstado } from '@/features/sistema/IndicadorEstado';
 import { BotonTema } from './BotonTema';
 import { MenuNavegacion } from './MenuNavegacion';
 import { MenuUsuario } from './MenuUsuario';
 
 const ANCHO_MENU = 248;
+
+/** Solo en los clientes con la funcionalidad "logo-a-inicio". */
+const logoAInicio = tieneFuncionalidad('logo-a-inicio');
 
 // Tipado como la interfaz: en otros negocios el logo puede no estar.
 const config: ConfigNegocio = negocio;
@@ -67,10 +72,38 @@ export function AppShell({ children }: { children: ReactNode }) {
           >
             <MenuIcon />
           </IconButton>
-          <Marca />
-          <Typography variant="h6" component="span" noWrap sx={{ flexGrow: 1, fontWeight: 700 }}>
-            {negocio.nombre}
-          </Typography>
+          {logoAInicio ? (
+            <>
+              {/* Logo y nombre: llevan a Inicio. */}
+              <Box
+                component={Link}
+                href="/"
+                aria-label={`${negocio.nombre}: ir al inicio`}
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  minWidth: 0,
+                  color: 'inherit',
+                  textDecoration: 'none',
+                  borderRadius: 1,
+                  '&:focus-visible': { outline: '2px solid', outlineOffset: 2 },
+                }}
+              >
+                <Marca />
+                <Typography variant="h6" component="span" noWrap sx={{ fontWeight: 700 }}>
+                  {negocio.nombre}
+                </Typography>
+              </Box>
+              <Box sx={{ flexGrow: 1 }} />
+            </>
+          ) : (
+            <>
+              <Marca />
+              <Typography variant="h6" component="span" noWrap sx={{ flexGrow: 1, fontWeight: 700 }}>
+                {negocio.nombre}
+              </Typography>
+            </>
+          )}
           <BotonTema />
           <MenuUsuario />
         </Toolbar>
@@ -100,10 +133,14 @@ export function AppShell({ children }: { children: ReactNode }) {
         </Drawer>
       </Box>
 
-      <Box component="main" sx={{ flexGrow: 1, minWidth: 0, p: { xs: 2, md: 3 } }}>
+      <Box component="main" sx={{ flexGrow: 1, minWidth: 0, p: { xs: 2, md: 3 }, display: 'flex', flexDirection: 'column' }}>
         {/* Espacio para que el contenido empiece debajo de la barra superior */}
         <Toolbar />
-        {children}
+        <Box sx={{ flexGrow: 1 }}>{children}</Box>
+        {/* Pie: siempre al final de la pantalla, aunque el contenido sea corto. */}
+        <Box component="footer" sx={{ mt: 4, pt: 1.5, borderTop: 1, borderColor: 'divider' }}>
+          <IndicadorEstado />
+        </Box>
       </Box>
     </Box>
   );

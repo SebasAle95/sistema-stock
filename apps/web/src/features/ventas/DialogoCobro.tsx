@@ -17,7 +17,10 @@ import { CampoDinero } from '@/components/CampoDinero';
 import { api, mensajeDeError } from '@/lib/apiClient';
 
 interface Props {
+  /** Total con los precios de lista. */
   total: number;
+  /** Funcionalidad "precio-efectivo": total si paga en efectivo. Sin la funcionalidad, no viene. */
+  totalEfectivo?: number;
   items: { productoId: string; cantidad: number }[];
   alCerrar: () => void;
   alCobrar: (venta: Venta) => void;
@@ -26,7 +29,7 @@ interface Props {
 /** Billetes habituales para cobrar rápido en efectivo. */
 const BILLETES = [1000, 2000, 5000, 10000, 20000];
 
-export function DialogoCobro({ total, items, alCerrar, alCobrar }: Props) {
+export function DialogoCobro({ total, totalEfectivo, items, alCerrar, alCobrar }: Props) {
   const [medioPago, setMedioPago] = useState<string>(MEDIO_EFECTIVO);
   const [recibido, setRecibido] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -34,9 +37,12 @@ export function DialogoCobro({ total, items, alCerrar, alCobrar }: Props) {
 
   const montoRecibido = parsearNumero(recibido);
   const esEfectivo = medioPago === MEDIO_EFECTIVO;
+  // Lo que se cobra: en efectivo, con los precios de efectivo (si los hay).
+  const aCobrar = esEfectivo && totalEfectivo !== undefined ? totalEfectivo : total;
+  const hayDosTotales = totalEfectivo !== undefined && totalEfectivo !== total;
   const recibidoValido = montoRecibido !== null && !Number.isNaN(montoRecibido);
-  const vuelto = esEfectivo && recibidoValido ? montoRecibido - total : null;
-  const sugeridos = BILLETES.filter((b) => b >= total).slice(0, 3);
+  const vuelto = esEfectivo && recibidoValido ? montoRecibido - aCobrar : null;
+  const sugeridos = BILLETES.filter((b) => b >= aCobrar).slice(0, 3);
 
   function elegirMedio(id: string) {
     setMedioPago(id);
@@ -69,10 +75,17 @@ export function DialogoCobro({ total, items, alCerrar, alCobrar }: Props) {
         <DialogContent>
           <Stack spacing={2.5} sx={{ pt: 1 }}>
             <Box sx={{ textAlign: 'center' }}>
-              <Typography sx={{ color: 'text.secondary' }}>Total</Typography>
-              <Typography variant="h3" component="p" sx={{ fontWeight: 800 }}>
-                {formatearMoneda(total)}
+              <Typography sx={{ color: 'text.secondary' }}>
+                {hayDosTotales ? (esEfectivo ? 'Total en efectivo' : 'Total de lista') : 'Total'}
               </Typography>
+              <Typography variant="h3" component="p" sx={{ fontWeight: 800 }}>
+                {formatearMoneda(aCobrar)}
+              </Typography>
+              {hayDosTotales && totalEfectivo !== undefined && (
+                <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                  {esEfectivo ? `Lista: ${formatearMoneda(total)}` : `En efectivo: ${formatearMoneda(totalEfectivo)}`}
+                </Typography>
+              )}
             </Box>
             {error && <Alert severity="error">{error}</Alert>}
 
@@ -127,7 +140,7 @@ export function DialogoCobro({ total, items, alCerrar, alCobrar }: Props) {
                   helperText="Opcional: para calcular el vuelto."
                 />
                 <Stack direction="row" spacing={1}>
-                  <Button variant="outlined" size="small" onClick={() => setRecibido(String(total))}>
+                  <Button variant="outlined" size="small" onClick={() => setRecibido(String(aCobrar))}>
                     Justo
                   </Button>
                   {sugeridos.map((b) => (

@@ -9,6 +9,19 @@ export const FUNCIONALIDADES = [
   'etiquetas',
   /** Cambios y devoluciones de productos vendidos, con vuelta al stock. */
   'devoluciones',
+  /**
+   * Permisos por usuario: el administrador le da o le quita permisos a cada vendedor.
+   * Incluye "Blanquear contraseña" también desde Editar usuario.
+   */
+  'permisos',
+  /** El logo y el nombre del negocio, en la barra superior, llevan a Inicio. */
+  'logo-a-inicio',
+  /** Precio en efectivo además del de lista: si el cliente paga en efectivo, se cobra ese. */
+  'precio-efectivo',
+  /** Los usuarios nuevos ingresan con su correo, y la ficha tiene DNI. */
+  'ingreso-con-correo',
+  /** Inicio con la caja y las ventas del día, lo que falta de stock y lo más vendido de la semana. */
+  'inicio-completo',
 ] as const;
 
 export type Funcionalidad = (typeof FUNCIONALIDADES)[number];

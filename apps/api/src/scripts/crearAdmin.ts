@@ -10,7 +10,7 @@
  *
  *   npm run crear-admin -- --nombre "Sebastián" --usuario sebas
  */
-import { ROL_ADMINISTRADOR, esquemaCrearUsuario } from '@stock/shared';
+import { ROL_ADMINISTRADOR, esquemaCrearUsuario, tieneFuncionalidad } from '@stock/shared';
 import { stdin, stdout } from 'node:process';
 import readline from 'node:readline/promises';
 import { parseArgs } from 'node:util';
@@ -76,7 +76,7 @@ function leerOculto(pregunta: string): Promise<string> {
 async function pedirDatos() {
   const rl = readline.createInterface({ input: stdin, output: stdout });
   const nombre = argumentos.nombre ?? (await rl.question('Nombre completo: '));
-  const usuario = argumentos.usuario ?? (await rl.question('Usuario para ingresar: '));
+  const usuario = argumentos.usuario ?? (await rl.question(tieneFuncionalidad('ingreso-con-correo') ? 'Correo para ingresar: ' : 'Usuario para ingresar: '));
   rl.close();
 
   let password = argumentos.password;

@@ -57,6 +57,7 @@ import { api, ErrorDeApi, mensajeDeError } from '@/lib/apiClient';
 import { ChipStock } from './ChipStock';
 import { DialogoCategorias } from './DialogoCategorias';
 import { DialogoProducto } from './DialogoProducto';
+import { Precio } from './Precio';
 
 type Dialogo =
   | { tipo: 'crear'; codigo?: string }
@@ -362,7 +363,7 @@ export function PantallaProductos() {
                         </Typography>
                       </TableCell>
                       <TableCell align="right" sx={{ fontWeight: 600, whiteSpace: 'nowrap' }}>
-                        {formatearMoneda(p.precioVenta)}
+                        <Precio lista={p.precioVenta} efectivo={p.precioEfectivo} />
                       </TableCell>
                       {verCostos && (
                         <TableCell align="right" sx={{ color: 'text.secondary', whiteSpace: 'nowrap' }}>

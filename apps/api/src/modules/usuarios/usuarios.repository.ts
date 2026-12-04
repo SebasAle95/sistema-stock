@@ -12,6 +12,11 @@ export const usuariosRepository = {
     return fila;
   },
 
+  async buscarPorDni(dni: string): Promise<FilaUsuario | undefined> {
+    const [fila] = await obtenerDb().select().from(usuarios).where(eq(usuarios.dni, dni)).limit(1);
+    return fila;
+  },
+
   async buscarPorUsuario(usuario: string): Promise<FilaUsuario | undefined> {
     const [fila] = await obtenerDb().select().from(usuarios).where(eq(usuarios.usuario, usuario)).limit(1);
     return fila;

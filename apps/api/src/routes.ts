@@ -7,6 +7,7 @@ import { categoriasRoutes } from './modules/categorias/categorias.routes';
 import { estadisticasRoutes } from './modules/estadisticas/estadisticas.routes';
 import { etiquetasRoutes } from './modules/etiquetas/etiquetas.routes';
 import { healthRoutes } from './modules/health/health.routes';
+import { inicioRoutes } from './modules/inicio/inicio.routes';
 import { modelosRoutes } from './modules/modelos/modelos.routes';
 import { productosRoutes } from './modules/productos/productos.routes';
 import { stockRoutes } from './modules/stock/stock.routes';
@@ -34,3 +35,4 @@ rutas.use('/estadisticas', estadisticasRoutes);
 // --- Funcionalidades opcionales: solo existen en los clientes que las tienen prendidas ---
 if (tieneFuncionalidad('variantes')) rutas.use('/modelos', modelosRoutes);
 if (tieneFuncionalidad('etiquetas')) rutas.use('/etiquetas', etiquetasRoutes);
+if (tieneFuncionalidad('inicio-completo')) rutas.use('/inicio', inicioRoutes);
