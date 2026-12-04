@@ -20,7 +20,15 @@ import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
-import { formatearFechaHora, nombresDeRoles, type Usuario } from '@stock/shared';
+import {
+  definicionesDePermisos,
+  formatearFechaHora,
+  nombresDeRoles,
+  permisosDelRol,
+  ROL_ADMINISTRADOR,
+  tieneFuncionalidad,
+  type Usuario,
+} from '@stock/shared';
 import { useEffect, useState } from 'react';
 import { EncabezadoPagina } from '@/components/EncabezadoPagina';
 import { useSesion } from '@/features/auth/SesionProvider';
@@ -48,6 +56,42 @@ function ChipsDeEstado({ usuario }: { usuario: Usuario }) {
         <Chip size="small" color="warning" variant="outlined" label="Contraseña temporal" />
       )}
     </Stack>
+  );
+}
+
+/** Funcionalidad "ingreso-con-correo": la columna es el correo y se muestra el DNI. */
+const conCorreo = tieneFuncionalidad('ingreso-con-correo');
+
+/** "47917082" → "47.917.082" */
+const formatearDni = (dni: string) => dni.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+/** Permisos por usuario y "Blanquear contraseña": solo con la funcionalidad "permisos". */
+const conPermisos = tieneFuncionalidad('permisos');
+
+/** Debajo del rol: si a este usuario le agregaron o quitaron permisos, cuáles. */
+function AjustesDePermisos({ usuario }: { usuario: Usuario }) {
+  if (usuario.rol === ROL_ADMINISTRADOR) return null;
+  const delRol = permisosDelRol(usuario.rol);
+  const agregados = usuario.permisos.filter((p) => !delRol.includes(p));
+  const quitados = delRol.filter((p) => !usuario.permisos.includes(p));
+  if (agregados.length === 0 && quitados.length === 0) return null;
+  return (
+    <Tooltip
+      title={
+        <Box>
+          {agregados.map((p) => (
+            <div key={p}>+ {definicionesDePermisos[p].nombre}</div>
+          ))}
+          {quitados.map((p) => (
+            <div key={p}>− {definicionesDePermisos[p].nombre}</div>
+          ))}
+        </Box>
+      }
+    >
+      <Typography variant="caption" sx={{ display: 'block', mt: 0.5, color: 'text.secondary', cursor: 'help', width: 'fit-content' }}>
+        Permisos personalizados
+      </Typography>
+    </Tooltip>
   );
 }
 
@@ -100,7 +144,7 @@ export function PantallaUsuarios() {
               <TableHead>
                 <TableRow>
                   <TableCell>Nombre</TableCell>
-                  <TableCell>Usuario</TableCell>
+                  <TableCell>{conCorreo ? 'Correo' : 'Usuario'}</TableCell>
                   <TableCell>Rol</TableCell>
                   <TableCell>Estado</TableCell>
                   <TableCell>Último ingreso</TableCell>
@@ -120,6 +164,11 @@ export function PantallaUsuarios() {
                               (vos)
                             </Typography>
                           )}
+                          {conCorreo && usuario.dni && (
+                            <Typography variant="body2" sx={{ color: 'text.secondary', fontWeight: 400 }}>
+                              DNI {formatearDni(usuario.dni)}
+                            </Typography>
+                          )}
                         </TableCell>
                         <TableCell sx={{ fontFamily: 'ui-monospace, Consolas, monospace' }}>{usuario.usuario}</TableCell>
                         <TableCell>
@@ -128,6 +177,7 @@ export function PantallaUsuarios() {
                             label={nombresDeRoles[usuario.rol]}
                             color={usuario.rol === 'administrador' ? 'primary' : 'default'}
                           />
+                          {conPermisos && <AjustesDePermisos usuario={usuario} />}
                         </TableCell>
                         <TableCell>
                           <ChipsDeEstado usuario={usuario} />
@@ -142,9 +192,9 @@ export function PantallaUsuarios() {
                             </IconButton>
                           </Tooltip>
                           {!esUnoMismo && (
-                            <Tooltip title="Restablecer contraseña">
+                            <Tooltip title={conPermisos ? 'Blanquear contraseña' : 'Restablecer contraseña'}>
                               <IconButton
-                                aria-label={`Restablecer la contraseña de ${usuario.nombre}`}
+                                aria-label={`${conPermisos ? 'Blanquear' : 'Restablecer'} la contraseña de ${usuario.nombre}`}
                                 onClick={() => setDialogo({ tipo: 'restablecer', usuario })}
                               >
                                 <LockResetOutlinedIcon />
@@ -168,6 +218,7 @@ export function PantallaUsuarios() {
           esUnoMismo={dialogo.usuario.id === yo.id}
           alCerrar={() => setDialogo(null)}
           alGuardar={alGuardar}
+          alBlanquear={conPermisos ? () => setDialogo({ tipo: 'restablecer', usuario: dialogo.usuario }) : undefined}
         />
       )}
       {dialogo?.tipo === 'restablecer' && (

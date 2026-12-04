@@ -29,6 +29,27 @@
       "when": 1795381321039,
       "tag": "0003_modelos_talles_y_colores",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796343630664,
+      "tag": "0004_permisos_por_usuario",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796344830367,
+      "tag": "0005_precio_efectivo",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796345088797,
+      "tag": "0006_dni_de_usuarios",
+      "breakpoints": true
     }
   ]
 }

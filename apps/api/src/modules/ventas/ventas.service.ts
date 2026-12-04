@@ -1,5 +1,6 @@
 import {
   MEDIO_EFECTIVO,
+  precioSegunMedio,
   tienePermiso,
   type DatosNuevaVenta,
   type FiltrosVentas,
@@ -48,13 +49,15 @@ export const ventasService = {
       const producto = porId.get(item.productoId);
       if (!producto) throw errores.solicitudInvalida('Uno de los productos no existe');
       if (!producto.activo) throw errores.solicitudInvalida(`"${producto.nombre}" está desactivado: no se puede vender`);
+      // Con "precio-efectivo", en efectivo se cobra ese precio; si no, el de lista.
+      const precio = precioSegunMedio(producto, datos.medioPago);
       return {
         productoId: producto.id,
         nombre: producto.nombre,
         cantidad: item.cantidad,
-        precioUnitario: producto.precioVenta,
+        precioUnitario: precio,
         costoUnitario: producto.precioCosto,
-        subtotal: redondear(producto.precioVenta * item.cantidad),
+        subtotal: redondear(precio * item.cantidad),
         controlaStock: producto.controlaStock,
       };
     });
@@ -88,7 +91,7 @@ export const ventasService = {
   async obtener(id: string, usuario: Usuario): Promise<Venta> {
     const fila = await ventasRepository.buscarPorId(id);
     if (!fila) throw errores.noEncontrado('No existe la venta');
-    if (!tienePermiso(usuario.rol, 'ventas.ver_todas')) {
+    if (!tienePermiso(usuario, 'ventas.ver_todas')) {
       const abierta = await cajaRepository.buscarAbierta();
       if (fila.cajaId !== abierta?.id) throw errores.prohibido('Solo podés ver las ventas de la caja abierta');
     }
@@ -98,7 +101,7 @@ export const ventasService = {
   /** Quien no puede ver todas, ve solo las ventas de la caja abierta. */
   async listar(filtros: FiltrosVentas, usuario: Usuario): Promise<Pagina<Venta>> {
     let consulta = filtros;
-    if (!tienePermiso(usuario.rol, 'ventas.ver_todas')) {
+    if (!tienePermiso(usuario, 'ventas.ver_todas')) {
       const abierta = await cajaRepository.buscarAbierta();
       if (!abierta) return { items: [], total: 0, pagina: filtros.pagina, porPagina: filtros.porPagina };
       consulta = { ...filtros, cajaId: abierta.id, desde: undefined, hasta: undefined };

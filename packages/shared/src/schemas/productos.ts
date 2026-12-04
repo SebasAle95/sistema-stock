@@ -22,11 +22,18 @@ const esquemaPrecioVenta = esquemaDinero('Ingresá el precio de venta').refine(
   'Tiene que ser mayor a 0',
 );
 
+/** Precio en efectivo (opcional): vacío o null, se cobra el de lista. */
+export const esquemaPrecioEfectivo = esquemaDinero('Precio en efectivo inválido')
+  .refine((valor) => valor > 0, 'Tiene que ser mayor a 0')
+  .nullable();
+
 const camposProducto = {
   nombre: esquemaNombreProducto,
   codigoBarras: esquemaCodigoOpcional,
   categoriaId: z.uuid('Categoría inválida').nullable(),
   precioVenta: esquemaPrecioVenta,
+  /** Funcionalidad "precio-efectivo": lo que se cobra si paga en efectivo. null: el de lista. */
+  precioEfectivo: esquemaPrecioEfectivo,
   /** Lo carga y lo ve solo quien tiene el permiso `productos.ver_costos`. */
   precioCosto: esquemaDinero('Costo inválido').nullable(),
   stockMinimo: esquemaCantidad('Ingresá el stock mínimo'),
@@ -40,6 +47,7 @@ export const esquemaCrearProducto = z.object({
   ...camposProducto,
   codigoBarras: camposProducto.codigoBarras.default(null),
   categoriaId: camposProducto.categoriaId.default(null),
+  precioEfectivo: camposProducto.precioEfectivo.default(null),
   precioCosto: camposProducto.precioCosto.default(null),
   stockMinimo: camposProducto.stockMinimo.default(0),
   controlaStock: camposProducto.controlaStock.default(true),

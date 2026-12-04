@@ -21,6 +21,7 @@ import {
   esquemaNuevoModelo,
   nombreVariante,
   parsearNumero,
+  tieneFuncionalidad,
   type Categoria,
   type ErroresDeCampos,
   type Modelo,
@@ -46,6 +47,9 @@ type Props = (
   alCerrar: () => void;
   alGuardar: (modelo: Modelo, mensaje: string) => void;
 };
+
+/** Precio en efectivo además del de lista (funcionalidad "precio-efectivo"). */
+const conPrecioEfectivo = tieneFuncionalidad('precio-efectivo');
 
 const texto = (valor: number | null | undefined) => (valor === null || valor === undefined ? '' : String(valor));
 const plural = (n: number, uno: string, varios: string) => (n === 1 ? `1 ${uno}` : `${n} ${varios}`);
@@ -73,6 +77,7 @@ export function DialogoModelo(props: Props) {
     nombre: modelo?.nombre ?? '',
     categoriaId: modelo?.categoria?.id ?? null,
     precioVenta: texto(modelo?.precioVenta),
+    precioEfectivo: texto(modelo?.precioEfectivo),
     precioCosto: texto(modelo?.precioCosto),
     stockMinimo: texto(modelo?.stockMinimo ?? 0),
   });
@@ -95,6 +100,7 @@ export function DialogoModelo(props: Props) {
 
   const numeros = {
     precioVenta: parsearNumero(datos.precioVenta),
+    precioEfectivo: parsearNumero(datos.precioEfectivo),
     precioCosto: parsearNumero(datos.precioCosto),
     stockMinimo: parsearNumero(datos.stockMinimo) ?? 0,
   };
@@ -118,6 +124,7 @@ export function DialogoModelo(props: Props) {
       categoriaId: datos.categoriaId,
       precioVenta: numeros.precioVenta,
       stockMinimo: numeros.stockMinimo,
+      ...(conPrecioEfectivo ? { precioEfectivo: numeros.precioEfectivo } : {}),
       ...(verCostos ? { precioCosto: numeros.precioCosto } : {}),
     };
     if (!modelo) return todos;
@@ -126,6 +133,7 @@ export function DialogoModelo(props: Props) {
       categoriaId: modelo.categoria?.id ?? null,
       precioVenta: modelo.precioVenta,
       stockMinimo: modelo.stockMinimo,
+      precioEfectivo: modelo.precioEfectivo,
       precioCosto: modelo.precioCosto ?? null,
     };
     return Object.fromEntries(Object.entries(todos).filter(([campo, valor]) => valor !== anteriores[campo]));
@@ -234,24 +242,34 @@ export function DialogoModelo(props: Props) {
       />
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
         <CampoDinero
-          label="Precio de venta"
+          label={conPrecioEfectivo ? 'Precio de lista' : 'Precio de venta'}
           fullWidth
           valor={datos.precioVenta}
           alCambiar={(v) => cambiar('precioVenta', v)}
           error={Boolean(errores.precioVenta)}
-          helperText={errores.precioVenta}
+          helperText={errores.precioVenta ?? (conPrecioEfectivo ? 'Con tarjeta, transferencia o Mercado Pago.' : undefined)}
         />
-        {verCostos && (
+        {conPrecioEfectivo && (
           <CampoDinero
-            label="Precio de costo"
+            label="Precio en efectivo"
             fullWidth
-            valor={datos.precioCosto}
-            alCambiar={(v) => cambiar('precioCosto', v)}
-            error={Boolean(errores.precioCosto)}
-            helperText={errores.precioCosto ?? 'Opcional. Solo lo ven los administradores.'}
+            valor={datos.precioEfectivo}
+            alCambiar={(v) => cambiar('precioEfectivo', v)}
+            error={Boolean(errores.precioEfectivo)}
+            helperText={errores.precioEfectivo ?? 'Opcional. Vacío: en efectivo se cobra el de lista.'}
           />
         )}
       </Stack>
+      {verCostos && (
+        <CampoDinero
+          label="Precio de costo"
+          valor={datos.precioCosto}
+          alCambiar={(v) => cambiar('precioCosto', v)}
+          error={Boolean(errores.precioCosto)}
+          helperText={errores.precioCosto ?? 'Opcional. Solo lo ven los administradores.'}
+          sx={{ width: { xs: '100%', sm: 'calc(50% - 8px)' } }}
+        />
+      )}
       <Ganancia venta={numeros.precioVenta} costo={numeros.precioCosto} />
       <TextField
         label="Stock mínimo por combinación"

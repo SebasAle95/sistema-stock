@@ -43,6 +43,7 @@ export const ventasRepository = {
         id: productos.id,
         nombre: productos.nombre,
         precioVenta: productos.precioVenta,
+        precioEfectivo: productos.precioEfectivo,
         precioCosto: productos.precioCosto,
         controlaStock: productos.controlaStock,
         activo: productos.activo,

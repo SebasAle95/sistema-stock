@@ -15,12 +15,24 @@ import IconButton from '@mui/material/IconButton';
 import Snackbar from '@mui/material/Snackbar';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import { formatearMoneda, type Caja, type Pagina, type Producto, type Venta } from '@stock/shared';
+import {
+  formatearMoneda,
+  MEDIO_EFECTIVO,
+  precioSegunMedio,
+  tieneFuncionalidad,
+  type Caja,
+  type Pagina,
+  type Producto,
+  type Venta,
+} from '@stock/shared';
 import { useRef, useState } from 'react';
 import { FormularioAbrirCaja } from '@/features/caja/FormularioAbrirCaja';
 import { BuscadorProductos } from '@/features/productos/BuscadorProductos';
 import { useConsulta } from '@/hooks/useConsulta';
 import { DialogoCobro } from './DialogoCobro';
+
+/** Funcionalidad "precio-efectivo": también se muestra el total en efectivo. */
+const conPrecioEfectivo = tieneFuncionalidad('precio-efectivo');
 
 interface Linea {
   producto: Producto;
@@ -79,6 +91,10 @@ export function PantallaVender() {
   const refBuscador = useRef<HTMLInputElement>(null);
 
   const total = redondear(lineas.reduce((suma, l) => suma + l.producto.precioVenta * l.cantidad, 0));
+  // Funcionalidad "precio-efectivo": cuánto sería pagando en efectivo.
+  const totalEfectivo = conPrecioEfectivo
+    ? redondear(lineas.reduce((suma, l) => suma + precioSegunMedio(l.producto, MEDIO_EFECTIVO) * l.cantidad, 0))
+    : undefined;
   const unidades = lineas.reduce((suma, l) => suma + l.cantidad, 0);
 
   function agregar(producto: Producto) {
@@ -207,6 +223,11 @@ export function PantallaVender() {
               {formatearMoneda(total)}
             </Typography>
           </Stack>
+          {totalEfectivo !== undefined && totalEfectivo !== total && (
+            <Typography variant="body2" sx={{ color: 'text.secondary', textAlign: 'right', mt: -1.5 }}>
+              En efectivo: <strong>{formatearMoneda(totalEfectivo)}</strong>
+            </Typography>
+          )}
           <Button
             variant="contained"
             size="large"
@@ -222,6 +243,7 @@ export function PantallaVender() {
       {cobrando && (
         <DialogoCobro
           total={total}
+          totalEfectivo={totalEfectivo}
           items={lineas.map((l) => ({ productoId: l.producto.id, cantidad: l.cantidad }))}
           alCerrar={() => {
             setCobrando(false);
