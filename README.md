@@ -35,7 +35,7 @@ Es una aplicación web que corre en la compu de la cantina. Cada persona entra c
 
 | Pantalla | Para qué sirve |
 |---|---|
-| **Inicio** | Productos con stock bajo y estado del sistema (API y base de datos). |
+| **Inicio** | Productos con stock bajo. El estado del sistema (API y base de datos) está en el pie de todas las pantallas. |
 | **Vender** | Pantalla de cobro: se pasa la pistola o se toca un botón rápido, se arma el carrito y se cobra. |
 | **Ventas** | Listado de ventas con su detalle. El administrador puede anular. |
 | **Caja** | Abrir la caja, registrar entradas y salidas de efectivo y cerrarla al final del turno. |
@@ -44,7 +44,7 @@ Es una aplicación web que corre en la compu de la cantina. Cada persona entra c
 | **Productos** | Alta y edición de productos y categorías, con precio de venta, costo y stock mínimo. |
 | **Ingreso de mercadería** | Cargar lo que trajo el proveedor pasando la pistola por cada producto. |
 | **Movimientos de stock** | Historial de cada cambio de stock: qué, cuánto, quién y cuándo. |
-| **Usuarios** | Alta de usuarios, roles, restablecer contraseñas y desactivar cuentas. |
+| **Usuarios** | Alta de usuarios, roles, restablecer contraseñas y desactivar cuentas. Con la funcionalidad `permisos`, también permisos por usuario. |
 
 ### Productos y lector de código de barras
 
@@ -107,7 +107,7 @@ Es una aplicación web que corre en la compu de la cantina. Cada persona entra c
 
 No hay registro público: los usuarios los crea un administrador, con una contraseña temporal que cada persona cambia en su primer ingreso. Puede haber varios administradores.
 
-| Acción | Administrador | Vendedor |
+| Acción | Administrador | Vendedor (por defecto) |
 |---|:-:|:-:|
 | Vender (pistola, buscador, botones rápidos) | ✅ | ✅ |
 | Ver ventas | Todas | Solo las de la caja abierta |
@@ -121,7 +121,9 @@ No hay registro público: los usuarios los crea un administrador, con una contra
 | Estadísticas | ✅ | ❌ |
 | Gestionar usuarios | ✅ | ❌ |
 
-Los permisos se controlan en la API en cada pedido; la web solo oculta lo que no corresponde. Están definidos en [`packages/shared/src/auth/roles.ts`](packages/shared/src/auth/roles.ts).
+**Permisos por usuario** (funcionalidad `permisos`, ver [docs/clientes.md](docs/clientes.md)): a cada vendedor, un administrador le puede dar o quitar permisos desde Usuarios → Editar (por ejemplo, ver el historial de cajas o ajustar stock). Gestionar usuarios queda siempre solo para administradores. Se guarda la diferencia con el rol, así un permiso nuevo del sistema le llega a cada uno según su rol.
+
+Los permisos se controlan en la API en cada pedido; la web solo oculta lo que no corresponde. Están definidos, con su nombre y descripción, en [`packages/shared/src/auth/roles.ts`](packages/shared/src/auth/roles.ts): un permiso nuevo se suma ahí y aparece solo en la pantalla de Usuarios.
 
 ---
 
@@ -134,7 +136,7 @@ Los permisos se controlan en la API en cada pedido; la web solo oculta lo que no
 | Cerrar sesión | Borra la sesión en la base: la cookie deja de servir aunque alguien la haya copiado. |
 | Fuerza bruta | Bloqueo de la cuenta por 15 minutos tras 5 intentos fallidos, más un límite de 20 intentos fallidos cada 15 minutos por IP. |
 | Usuarios inexistentes | Mismo mensaje y mismo tiempo de respuesta que una contraseña incorrecta: no se puede averiguar qué usuarios existen. |
-| Cambios de cuenta | Al desactivar un usuario o restablecerle la contraseña, sus sesiones se cierran en el momento. |
+| Cambios de cuenta | Al desactivar un usuario o restablecerle la contraseña, sus sesiones se cierran en el momento. Un permiso que se quita deja de valer en el siguiente pedido. |
 | Administradores | Nadie puede cambiarse su propio rol ni desactivarse, y siempre queda al menos un administrador activo. |
 | CSRF | Cookie `SameSite=Lax`, y la API rechaza pedidos que modifican datos si vienen de otro sitio. |
 | Supabase | Todas las tablas tienen RLS activado sin políticas: la API pública de Supabase no puede leerlas. |

@@ -31,7 +31,7 @@ export const cajaController = {
   /** Movimientos de la caja abierta, o de otra caja (`?cajaId=`) si puede ver totales. */
   async listarMovimientos(req: Request, res: Response) {
     const cajaId = typeof req.query.cajaId === 'string' ? esquemaId.parse({ id: req.query.cajaId }).id : null;
-    if (cajaId && !tienePermiso(usuarioActual(req).rol, 'caja.ver_totales')) throw errores.prohibido();
+    if (cajaId && !tienePermiso(usuarioActual(req), 'caja.ver_totales')) throw errores.prohibido();
     responder(res, await cajaService.listarMovimientos(cajaId));
   },
 

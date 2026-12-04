@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { esquemaCantidad, esquemaDinero, esquemaPaginacion } from './comunes';
-import { ESTADOS_FILTRO_PRODUCTOS, esquemaCodigoOpcional } from './productos';
+import { ESTADOS_FILTRO_PRODUCTOS, esquemaCodigoOpcional, esquemaPrecioEfectivo } from './productos';
 
 /**
  * Modelos con talles y colores (funcionalidad "variantes", indumentaria).
@@ -58,6 +58,7 @@ export const esquemaNuevoModelo = z.object({
   nombre: esquemaNombreModelo,
   categoriaId: z.uuid('Categoría inválida').nullable().default(null),
   precioVenta: esquemaPrecioVenta,
+  precioEfectivo: esquemaPrecioEfectivo.default(null),
   precioCosto: esquemaDinero('Costo inválido').nullable().default(null),
   /** Stock mínimo de cada combinación (para la alerta de stock bajo). */
   stockMinimo: esquemaCantidad('Ingresá el stock mínimo').default(0),
@@ -70,6 +71,7 @@ export const esquemaEditarModelo = z
     nombre: esquemaNombreModelo,
     categoriaId: z.uuid('Categoría inválida').nullable(),
     precioVenta: esquemaPrecioVenta,
+    precioEfectivo: esquemaPrecioEfectivo,
     precioCosto: esquemaDinero('Costo inválido').nullable(),
     stockMinimo: esquemaCantidad('Ingresá el stock mínimo'),
   })

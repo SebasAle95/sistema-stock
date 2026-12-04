@@ -14,6 +14,7 @@ export function aResumenModelo(fila: FilaResumen): ResumenModelo {
     nombre: fila.nombre,
     categoria: fila.categoriaId && fila.categoriaNombre ? { id: fila.categoriaId, nombre: fila.categoriaNombre } : null,
     precioVenta: fila.precioVenta,
+    precioEfectivo: fila.precioEfectivo,
     talles: ordenarTalles(fila.talles),
     colores: ordenarColores(fila.colores),
     combinaciones: fila.combinaciones,
@@ -33,6 +34,7 @@ export function aModelo(fila: FilaModeloConCategoria, variantes: FilaProductoCon
     nombre: fila.nombre,
     categoria: fila.categoriaId && fila.categoriaNombre ? { id: fila.categoriaId, nombre: fila.categoriaNombre } : null,
     precioVenta: fila.precioVenta,
+    precioEfectivo: fila.precioEfectivo,
     stockMinimo: fila.stockMinimo,
     talles,
     colores,
@@ -43,6 +45,6 @@ export function aModelo(fila: FilaModeloConCategoria, variantes: FilaProductoCon
       )
       .map((v) => aProducto(v, usuario)),
   };
-  if (tienePermiso(usuario.rol, 'productos.ver_costos')) modelo.precioCosto = fila.precioCosto;
+  if (tienePermiso(usuario, 'productos.ver_costos')) modelo.precioCosto = fila.precioCosto;
   return modelo;
 }

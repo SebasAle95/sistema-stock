@@ -62,6 +62,9 @@ type Abierto =
   | { tipo: 'agregar'; modelo: Modelo }
   | null;
 
+/** Funcionalidad "precio-efectivo". */
+const conPrecioEfectivo = tieneFuncionalidad('precio-efectivo');
+
 const suma = (productos: Producto[]) => productos.reduce((total, p) => total + (p.activo ? p.stock : 0), 0);
 
 /** Stock de un modelo por talle y color, con totales. Desde acá se edita el modelo o cada combinación. */
@@ -99,7 +102,8 @@ export function DialogoCurva({ modeloId, categorias, alCrearCategoria, alCerrar,
             <Typography sx={{ color: 'text.secondary' }}>
               {[
                 modelo.categoria?.nombre ?? 'Sin categoría',
-                formatearMoneda(modelo.precioVenta),
+                formatearMoneda(modelo.precioVenta) +
+                  (conPrecioEfectivo && modelo.precioEfectivo !== null ? ` (efectivo ${formatearMoneda(modelo.precioEfectivo)})` : ''),
                 `${formatearNumero(suma(modelo.variantes))} unidades`,
               ].join(' · ')}
             </Typography>
@@ -228,7 +232,11 @@ export function DialogoCurva({ modeloId, categorias, alCrearCategoria, alCerrar,
           <MenuItem key="titulo" disabled sx={{ '&.Mui-disabled': { opacity: 1 } }}>
             <ListItemText
               primary={[abierto.producto.color, abierto.producto.talle].filter(Boolean).join(' · ')}
-              secondary={`${abierto.producto.codigoBarras ?? 'Sin código'} · ${formatearMoneda(abierto.producto.precioVenta)}`}
+              secondary={`${abierto.producto.codigoBarras ?? 'Sin código'} · ${formatearMoneda(abierto.producto.precioVenta)}${
+                conPrecioEfectivo && abierto.producto.precioEfectivo !== null
+                  ? ` · efvo. ${formatearMoneda(abierto.producto.precioEfectivo)}`
+                  : ''
+              }`}
               slotProps={{ secondary: { sx: { fontFamily: 'ui-monospace, Consolas, monospace' } } }}
             />
           </MenuItem>,

@@ -4,9 +4,9 @@ import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import CircularProgress from '@mui/material/CircularProgress';
-import { tienePermiso, type Permiso, type Usuario } from '@stock/shared';
+import { tieneFuncionalidad, tienePermiso, type Permiso, type Usuario } from '@stock/shared';
 import { usePathname, useRouter } from 'next/navigation';
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { api, ErrorDeApi, mensajeDeError } from '@/lib/apiClient';
 
 interface ContextoSesion {
@@ -17,6 +17,9 @@ interface ContextoSesion {
 }
 
 const Contexto = createContext<ContextoSesion | null>(null);
+
+/** Solo con permisos por usuario: pueden cambiar mientras alguien está usando el sistema. */
+const refrescarAlNavegar = tieneFuncionalidad('permisos');
 
 type Estado = { tipo: 'cargando' } | { tipo: 'ok'; usuario: Usuario } | { tipo: 'error'; mensaje: string };
 
@@ -69,6 +72,31 @@ export function SesionProvider({ children, permitirPasswordPendiente = false }: 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [intento]);
 
+  // Con la funcionalidad "permisos": al cambiar de pantalla se vuelve a pedir, sin mostrar "cargando": así los permisos que le
+  // cambió un administrador aparecen en el menú sin recargar. (La API los controla igual en cada pedido.)
+  const esPrimeraRuta = useRef(true);
+  useEffect(() => {
+    if (!refrescarAlNavegar) return;
+    if (esPrimeraRuta.current) {
+      esPrimeraRuta.current = false;
+      return;
+    }
+    let cancelado = false;
+    api
+      .get<Usuario>('/auth/sesion')
+      .then((usuario) => {
+        if (!cancelado) setEstado((actual) => (actual.tipo === 'ok' ? { tipo: 'ok', usuario } : actual));
+      })
+      .catch((error: unknown) => {
+        if (!cancelado && error instanceof ErrorDeApi && error.status === 401) {
+          router.replace(`/login?siguiente=${encodeURIComponent(ruta)}`);
+        }
+      });
+    return () => {
+      cancelado = true;
+    };
+  }, [ruta, router]);
+
   const cerrarSesion = useCallback(async () => {
     await api.post('/auth/logout').catch(() => undefined);
     // Recarga completa a propósito (no router.push): no queda ningún dato del usuario en memoria.
@@ -80,7 +108,7 @@ export function SesionProvider({ children, permitirPasswordPendiente = false }: 
     if (estado.tipo !== 'ok') return null;
     return {
       usuario: estado.usuario,
-      tienePermiso: (permiso) => tienePermiso(estado.usuario.rol, permiso),
+      tienePermiso: (permiso) => tienePermiso(estado.usuario, permiso),
       actualizarUsuario: (usuario) => setEstado({ tipo: 'ok', usuario }),
       cerrarSesion,
     };

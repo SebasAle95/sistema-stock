@@ -30,5 +30,5 @@ export const bellaEsencia: ConfigNegocio = {
     sinStock: 'Para lo que no se cuenta por unidades (un arreglo, un envoltorio de regalo): no lleva stock.',
     botonRapido: 'Para lo que se cobra seguido y no lleva etiqueta: bolsas de regalo, arreglos.',
   },
-  funcionalidades: ['variantes', 'etiquetas', 'devoluciones'],
+  funcionalidades: ['variantes', 'etiquetas', 'devoluciones', 'permisos', 'logo-a-inicio', 'precio-efectivo', 'ingreso-con-correo', 'inicio-completo'],
 };

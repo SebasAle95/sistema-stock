@@ -16,7 +16,8 @@ import TablePagination from '@mui/material/TablePagination';
 import TableRow from '@mui/material/TableRow';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
-import { formatearMoneda, formatearNumero, type Pagina, type ResumenModelo } from '@stock/shared';
+import { formatearNumero, type Pagina, type ResumenModelo } from '@stock/shared';
+import { Precio } from '@/features/productos/Precio';
 import { MuestraColor } from './MuestraColor';
 
 interface Props {
@@ -95,7 +96,7 @@ export function ListaModelos({
                   )}
                 </TableCell>
                 <TableCell align="right" sx={{ fontWeight: 600, whiteSpace: 'nowrap' }}>
-                  {formatearMoneda(m.precioVenta)}
+                  <Precio lista={m.precioVenta} efectivo={m.precioEfectivo} />
                 </TableCell>
                 <TableCell align="center">
                   <Stack spacing={0.5} sx={{ alignItems: 'center' }}>

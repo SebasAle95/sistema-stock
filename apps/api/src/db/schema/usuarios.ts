@@ -1,5 +1,6 @@
 import { ROLES } from '@stock/shared';
-import { boolean, index, integer, pgEnum, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+import { boolean, index, integer, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 
 export const rolUsuario = pgEnum('rol_usuario', ROLES);
 
@@ -17,9 +18,17 @@ export const usuarios = pgTable('usuarios', {
   nombre: text().notNull(),
   /** Nombre de usuario para ingresar. Siempre en minúsculas. */
   usuario: text().notNull().unique(),
+  /** Funcionalidad "ingreso-con-correo": DNI sin puntos (opcional, sin repetirse). */
+  dni: text(),
   /** Hash bcrypt. Nunca se guarda ni se devuelve la contraseña. */
   passwordHash: text().notNull(),
   rol: rolUsuario().notNull().default('vendedor'),
+  /**
+   * Ajustes de permisos respecto de su rol (claves del catálogo de roles.ts). Se guarda la
+   * diferencia y no la lista completa: así los permisos nuevos del sistema le llegan según su rol.
+   */
+  permisosAgregados: text().array().notNull().default(sql`'{}'::text[]`),
+  permisosQuitados: text().array().notNull().default(sql`'{}'::text[]`),
   /** Desactivar en vez de borrar: las ventas y cierres de caja quedan asociados a su usuario. */
   activo: boolean().notNull().default(true),
   /** true cuando la contraseña la puso el administrador: hay que cambiarla al ingresar. */
@@ -32,7 +41,7 @@ export const usuarios = pgTable('usuarios', {
     .notNull()
     .defaultNow()
     .$onUpdate(() => new Date()),
-}).enableRLS();
+}, (tabla) => [uniqueIndex('usuarios_dni_unico').on(tabla.dni).where(sql`${tabla.dni} is not null`)]).enableRLS();
 
 /**
  * Sesiones activas. En la cookie viaja un token aleatorio; acá se guarda solo su

@@ -1,4 +1,8 @@
 import { z } from 'zod';
+import { tieneFuncionalidad } from '../config/negocio';
+
+/** Funcionalidad "ingreso-con-correo": los usuarios nuevos ingresan con su correo. */
+const conCorreo = tieneFuncionalidad('ingreso-con-correo');
 
 /** bcrypt solo usa los primeros 72 bytes: más largo no suma seguridad y se rechaza. */
 export const MAX_BYTES_PASSWORD = 72;
@@ -23,8 +27,22 @@ export const esquemaNombreUsuario = z
   .max(30, 'Puede tener hasta 30 caracteres')
   .regex(/^[a-z0-9._-]+$/, 'Solo letras sin acentos, números, punto, guion y guion bajo');
 
+/** Correo para ingresar (funcionalidad "ingreso-con-correo"). Se guarda en minúsculas. */
+export const esquemaCorreo = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .min(1, 'Ingresá el correo')
+  .max(254, 'Es demasiado largo')
+  .pipe(z.email('Correo inválido'));
+
+/** Con qué ingresa un usuario nuevo: su correo, o un nombre de usuario. */
+export const esquemaUsuarioParaIngresar = conCorreo ? esquemaCorreo : esquemaNombreUsuario;
+
 export const esquemaLogin = z.object({
-  usuario: z.string().trim().toLowerCase().min(1, 'Ingresá tu usuario').max(30, 'Usuario inválido'),
+  usuario: conCorreo
+    ? z.string().trim().toLowerCase().min(1, 'Ingresá tu correo o usuario').max(254, 'Usuario inválido')
+    : z.string().trim().toLowerCase().min(1, 'Ingresá tu usuario').max(30, 'Usuario inválido'),
   password: z.string().min(1, 'Ingresá tu contraseña').max(200, 'Contraseña inválida'),
 });
 

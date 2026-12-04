@@ -29,7 +29,7 @@ async function aCaja(fila: FilaCajaCompleta, usuario: Usuario): Promise<Caja> {
     cerradaEn: fila.cerradaEn?.toISOString() ?? null,
     cantidadVentas: fila.cantidadVentas,
   };
-  if (tienePermiso(usuario.rol, 'caja.ver_totales')) {
+  if (tienePermiso(usuario, 'caja.ver_totales')) {
     caja.resumen = await cajaRepository.resumen(fila);
     caja.efectivoContado = fila.efectivoContado;
     caja.diferencia = fila.diferencia;

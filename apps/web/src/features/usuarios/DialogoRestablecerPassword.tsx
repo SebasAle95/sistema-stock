@@ -8,11 +8,22 @@ import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
 import Stack from '@mui/material/Stack';
-import { erroresDeCampos, erroresDeCamposDeApi, esquemaRestablecerPassword, type Usuario } from '@stock/shared';
+import {
+  erroresDeCampos,
+  erroresDeCamposDeApi,
+  esquemaRestablecerPassword,
+  tieneFuncionalidad,
+  type Usuario,
+} from '@stock/shared';
 import { useState, type FormEvent } from 'react';
 import { api, ErrorDeApi, mensajeDeError } from '@/lib/apiClient';
 import { generarPasswordTemporal } from '@/lib/passwords';
 import { CampoPasswordTemporal } from './CampoPasswordTemporal';
+
+/** "Blanquear" en los clientes con la funcionalidad "permisos"; en los demás, los textos de siempre. */
+const textos = tieneFuncionalidad('permisos')
+  ? { titulo: 'Blanquear contraseña', boton: 'Blanquear', hecho: 'blanqueada' }
+  : { titulo: 'Restablecer contraseña', boton: 'Restablecer', hecho: 'restablecida' };
 
 interface Props {
   usuario: Usuario;
@@ -36,7 +47,7 @@ export function DialogoRestablecerPassword({ usuario, alCerrar, alGuardar }: Pro
     setEnviando(true);
     try {
       await api.post(`/usuarios/${usuario.id}/restablecer-password`, validacion.data);
-      alGuardar(`Contraseña de "${usuario.usuario}" restablecida. Pasale la temporal: ${passwordTemporal}`);
+      alGuardar(`Contraseña de "${usuario.usuario}" ${textos.hecho}. Pasale la temporal: ${passwordTemporal}`);
     } catch (e) {
       const deCampos = e instanceof ErrorDeApi ? erroresDeCamposDeApi(e.detalles) : {};
       if (deCampos.passwordTemporal) setError(deCampos.passwordTemporal);
@@ -48,7 +59,7 @@ export function DialogoRestablecerPassword({ usuario, alCerrar, alGuardar }: Pro
   return (
     <Dialog open onClose={enviando ? undefined : alCerrar} fullWidth maxWidth="xs">
       <Box component="form" noValidate onSubmit={enviar}>
-        <DialogTitle>Restablecer contraseña</DialogTitle>
+        <DialogTitle>{textos.titulo}</DialogTitle>
         <DialogContent>
           <Stack spacing={2.5} sx={{ pt: 1 }}>
             <Alert severity="info">
@@ -71,7 +82,7 @@ export function DialogoRestablecerPassword({ usuario, alCerrar, alGuardar }: Pro
             Cancelar
           </Button>
           <Button type="submit" variant="contained" loading={enviando}>
-            Restablecer
+            {textos.boton}
           </Button>
         </DialogActions>
       </Box>

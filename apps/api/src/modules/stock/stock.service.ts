@@ -32,7 +32,7 @@ export const stockService = {
     await validarProductos(datos.items.map((i) => i.productoId));
 
     // El costo solo cuenta si quien carga puede ver costos (a un vendedor ni siquiera se le pide).
-    const conCostos = tienePermiso(usuario.rol, 'productos.ver_costos');
+    const conCostos = tienePermiso(usuario, 'productos.ver_costos');
     const items = datos.items.map((i) => ({ ...i, costoUnitario: conCostos ? i.costoUnitario : null }));
 
     await stockRepository.registrarIngreso(items, usuario.id, datos.nota || null, conCostos && datos.actualizarCosto);
@@ -66,7 +66,7 @@ export const stockService = {
   },
 
   async listarMovimientos(filtros: FiltrosMovimientos, usuario: Usuario): Promise<Pagina<MovimientoStock>> {
-    const conCostos = tienePermiso(usuario.rol, 'productos.ver_costos');
+    const conCostos = tienePermiso(usuario, 'productos.ver_costos');
     const { items, total } = await stockRepository.listarMovimientos(filtros);
     return {
       items: items.map((fila) => ({

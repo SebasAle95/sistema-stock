@@ -1,5 +1,5 @@
 import Box from '@mui/material/Box';
-import { formatearMoneda, negocio, type Producto } from '@stock/shared';
+import { formatearMoneda, negocio, tieneFuncionalidad, type Producto } from '@stock/shared';
 import { CodigoBarras } from './CodigoBarras';
 
 /**
@@ -12,6 +12,9 @@ export const FORMATOS = {
 } as const;
 
 export type Formato = keyof typeof FORMATOS;
+
+/** Funcionalidad "precio-efectivo": la etiqueta muestra también el precio en efectivo. */
+const conPrecioEfectivo = tieneFuncionalidad('precio-efectivo');
 
 interface Props {
   producto: Producto & { codigoBarras: string };
@@ -59,7 +62,14 @@ export function Etiqueta({ producto, formato, conPrecio }: Props) {
           </Box>
         )}
       </Box>
-      <Box sx={{ ...unaLinea, fontSize: chica ? '7.5pt' : '9pt', fontWeight: 600, mt: '0.5mm' }}>{titulo}</Box>
+      <Box sx={{ display: 'flex', alignItems: 'baseline', gap: '2mm', mt: '0.5mm' }}>
+        <Box sx={{ ...unaLinea, flex: 1, fontSize: chica ? '7.5pt' : '9pt', fontWeight: 600 }}>{titulo}</Box>
+        {conPrecio && conPrecioEfectivo && producto.precioEfectivo !== null && (
+          <Box sx={{ whiteSpace: 'nowrap', fontSize: chica ? '7pt' : '8pt', fontWeight: 600 }}>
+            Efvo. {formatearMoneda(producto.precioEfectivo)}
+          </Box>
+        )}
+      </Box>
       {detalle && <Box sx={{ ...unaLinea, fontSize: chica ? '7pt' : '8.5pt' }}>{detalle}</Box>}
       <Box sx={{ mt: 'auto', display: 'flex', justifyContent: 'center' }}>
         <CodigoBarras codigo={producto.codigoBarras} altoMm={chica ? 10 : 14} />

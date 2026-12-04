@@ -7,8 +7,10 @@ import { consultaBase } from '../productos/productos.repository';
 
 export type FilaModeloConCategoria = FilaModelo & { categoriaNombre: string | null };
 
-type DatosModelo = Pick<FilaModelo, 'nombre' | 'categoriaId' | 'precioVenta' | 'precioCosto' | 'stockMinimo'>;
-type CambiosModelo = Partial<Pick<FilaModelo, 'nombre' | 'categoriaId' | 'precioVenta' | 'precioCosto' | 'stockMinimo'>>;
+type DatosModelo = Pick<FilaModelo, 'nombre' | 'categoriaId' | 'precioVenta' | 'precioEfectivo' | 'precioCosto' | 'stockMinimo'>;
+type CambiosModelo = Partial<
+  Pick<FilaModelo, 'nombre' | 'categoriaId' | 'precioVenta' | 'precioEfectivo' | 'precioCosto' | 'stockMinimo'>
+>;
 
 const escaparLike = (texto: string) => texto.replace(/[\\%_]/g, (c) => `\\${c}`);
 
@@ -37,6 +39,7 @@ async function insertarCombinaciones(
           codigoBarras: c.codigoBarras ?? internos.shift(),
           categoriaId: modelo.categoriaId,
           precioVenta: modelo.precioVenta,
+          precioEfectivo: modelo.precioEfectivo,
           precioCosto: modelo.precioCosto,
           stock: c.stockInicial,
           stockMinimo: modelo.stockMinimo,
@@ -93,6 +96,7 @@ export const modelosRepository = {
         categoriaId: modelos.categoriaId,
         categoriaNombre: categorias.nombre,
         precioVenta: modelos.precioVenta,
+        precioEfectivo: modelos.precioEfectivo,
         combinaciones: sql<number>`count(${productos.id}) filter (where ${activa})`.mapWith(Number),
         stock: sql<number>`coalesce(sum(${productos.stock}) filter (where ${activa}), 0)`.mapWith(Number),
         combinacionesStockBajo: sql<number>`count(${productos.id}) filter (where ${activa} and ${productos.stock} <= ${productos.stockMinimo})`.mapWith(Number),

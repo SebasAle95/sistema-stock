@@ -21,6 +21,7 @@ import {
   formatearPorcentaje,
   negocio,
   parsearNumero,
+  tieneFuncionalidad,
   type Categoria,
   type ErroresDeCampos,
   type Producto,
@@ -40,6 +41,9 @@ interface Props {
   alCerrar: () => void;
   alGuardar: (producto: Producto, creado: boolean) => void;
 }
+
+/** Precio en efectivo además del de lista (funcionalidad "precio-efectivo"). */
+const conPrecioEfectivo = tieneFuncionalidad('precio-efectivo');
 
 const texto = (valor: number | null | undefined) => (valor === null || valor === undefined ? '' : String(valor));
 
@@ -66,6 +70,7 @@ export function DialogoProducto({ producto, codigoInicial, categorias, alCrearCa
     nombre: producto?.nombre ?? '',
     categoriaId: producto?.categoria?.id ?? null,
     precioVenta: texto(producto?.precioVenta),
+    precioEfectivo: texto(producto?.precioEfectivo),
     precioCosto: texto(producto?.precioCosto),
     stockInicial: '',
     stockMinimo: texto(producto?.stockMinimo ?? 0),
@@ -84,6 +89,7 @@ export function DialogoProducto({ producto, codigoInicial, categorias, alCrearCa
 
   const numeros = {
     precioVenta: parsearNumero(valores.precioVenta),
+    precioEfectivo: parsearNumero(valores.precioEfectivo),
     precioCosto: parsearNumero(valores.precioCosto),
     stockInicial: parsearNumero(valores.stockInicial) ?? 0,
     stockMinimo: parsearNumero(valores.stockMinimo) ?? 0,
@@ -104,6 +110,7 @@ export function DialogoProducto({ producto, codigoInicial, categorias, alCrearCa
       codigoBarras: valores.codigoBarras,
       categoriaId: valores.categoriaId,
       precioVenta: numeros.precioVenta,
+      ...(conPrecioEfectivo ? { precioEfectivo: numeros.precioEfectivo } : {}),
       precioCosto: numeros.precioCosto,
       stockMinimo: numeros.stockMinimo,
       controlaStock: valores.controlaStock,
@@ -193,24 +200,58 @@ export function DialogoProducto({ producto, codigoInicial, categorias, alCrearCa
               />
             )}
 
-            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-              <CampoDinero
-                label="Precio de venta"
-                fullWidth
-                valor={valores.precioVenta}
-                alCambiar={(v) => cambiar('precioVenta', v)}
-                error={Boolean(errores.precioVenta)}
-                helperText={errores.precioVenta ?? (esCombinacion ? 'Solo de esta combinación.' : undefined)}
-              />
-              <CampoDinero
-                label="Precio de costo"
-                fullWidth
-                valor={valores.precioCosto}
-                alCambiar={(v) => cambiar('precioCosto', v)}
-                error={Boolean(errores.precioCosto)}
-                helperText={errores.precioCosto ?? 'Opcional. Solo lo ven los administradores.'}
-              />
-            </Stack>
+            {conPrecioEfectivo ? (
+              <>
+                <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+                  <CampoDinero
+                    label="Precio de lista"
+                    fullWidth
+                    valor={valores.precioVenta}
+                    alCambiar={(v) => cambiar('precioVenta', v)}
+                    error={Boolean(errores.precioVenta)}
+                    helperText={
+                      errores.precioVenta ??
+                      (esCombinacion ? 'Solo de esta combinación.' : 'Con tarjeta, transferencia o Mercado Pago.')
+                    }
+                  />
+                  <CampoDinero
+                    label="Precio en efectivo"
+                    fullWidth
+                    valor={valores.precioEfectivo}
+                    alCambiar={(v) => cambiar('precioEfectivo', v)}
+                    error={Boolean(errores.precioEfectivo)}
+                    helperText={errores.precioEfectivo ?? 'Opcional. Vacío: en efectivo se cobra el de lista.'}
+                  />
+                </Stack>
+                <CampoDinero
+                  label="Precio de costo"
+                  valor={valores.precioCosto}
+                  alCambiar={(v) => cambiar('precioCosto', v)}
+                  error={Boolean(errores.precioCosto)}
+                  helperText={errores.precioCosto ?? 'Opcional. Solo lo ven los administradores.'}
+                  sx={{ width: { xs: '100%', sm: 'calc(50% - 8px)' } }}
+                />
+              </>
+            ) : (
+              <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+                <CampoDinero
+                  label="Precio de venta"
+                  fullWidth
+                  valor={valores.precioVenta}
+                  alCambiar={(v) => cambiar('precioVenta', v)}
+                  error={Boolean(errores.precioVenta)}
+                  helperText={errores.precioVenta ?? (esCombinacion ? 'Solo de esta combinación.' : undefined)}
+                />
+                <CampoDinero
+                  label="Precio de costo"
+                  fullWidth
+                  valor={valores.precioCosto}
+                  alCambiar={(v) => cambiar('precioCosto', v)}
+                  error={Boolean(errores.precioCosto)}
+                  helperText={errores.precioCosto ?? 'Opcional. Solo lo ven los administradores.'}
+                />
+              </Stack>
+            )}
             <Ganancia venta={numeros.precioVenta} costo={numeros.precioCosto} />
 
             {!esCombinacion && (

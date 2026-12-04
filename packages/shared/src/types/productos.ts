@@ -10,7 +10,10 @@ export interface Producto {
   nombre: string;
   codigoBarras: string | null;
   categoria: { id: string; nombre: string } | null;
+  /** Precio de lista. */
   precioVenta: number;
+  /** Funcionalidad "precio-efectivo": lo que se cobra si paga en efectivo. null: el de lista. */
+  precioEfectivo: number | null;
   /** Solo viene si el usuario tiene el permiso `productos.ver_costos`. */
   precioCosto?: number | null;
   stock: number;
@@ -34,6 +37,7 @@ export interface Modelo {
   categoria: { id: string; nombre: string } | null;
   /** Precio con que se crean sus combinaciones. Cambiarlo cambia el de todas. */
   precioVenta: number;
+  precioEfectivo: number | null;
   /** Solo viene si el usuario tiene el permiso `productos.ver_costos`. */
   precioCosto?: number | null;
   stockMinimo: number;
@@ -49,6 +53,7 @@ export interface ResumenModelo {
   nombre: string;
   categoria: { id: string; nombre: string } | null;
   precioVenta: number;
+  precioEfectivo: number | null;
   talles: string[];
   colores: string[];
   combinaciones: number;
