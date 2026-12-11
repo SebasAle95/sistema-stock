@@ -34,6 +34,7 @@ import { SelectorCategoria } from '@/features/productos/SelectorCategoria';
 import { api, ErrorDeApi, mensajeDeError } from '@/lib/apiClient';
 import { claveCombinacion, GrillaStock, unidades } from './GrillaStock';
 import { SelectorCurva } from './SelectorCurva';
+import { CalculadorPrecios } from '@/features/productos/CalculadorPrecios';
 
 type Props = (
   | { modo: 'crear' }
@@ -268,6 +269,13 @@ export function DialogoModelo(props: Props) {
           error={Boolean(errores.precioCosto)}
           helperText={errores.precioCosto ?? 'Opcional. Solo lo ven los administradores.'}
           sx={{ width: { xs: '100%', sm: 'calc(50% - 8px)' } }}
+        />
+      )}
+      {verCostos && numeros.precioCosto !== null && (
+        <CalculadorPrecios
+          costo={numeros.precioCosto}
+          alAplicarLista={(precio) => cambiar('precioVenta', String(precio))}
+          alAplicarEfectivo={conPrecioEfectivo ? (precio) => cambiar('precioEfectivo', String(precio)) : undefined}
         />
       )}
       <Ganancia venta={numeros.precioVenta} costo={numeros.precioCosto} />

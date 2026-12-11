@@ -1,4 +1,4 @@
-import type { FiltrosProductos } from '@stock/shared';
+import type { FiltrosActualizacionPrecios, FiltrosProductos } from '@stock/shared';
 import { normalizarParaBusqueda } from '@stock/shared';
 import { and, asc, count, eq, getTableColumns, isNull, like, ne, or, sql, type SQL } from 'drizzle-orm';
 import { obtenerDb } from '../../db/client';
@@ -17,7 +17,7 @@ function escaparLike(texto: string): string {
   return texto.replace(/[\\%_]/g, (c) => `\\${c}`);
 }
 
-function condiciones(filtros: FiltrosProductos): SQL | undefined {
+function condiciones(filtros: Pick<FiltrosProductos, 'estado' | 'categoriaId' | 'stockBajo' | 'accesoRapido' | 'buscar'>): SQL | undefined {
   const lista: (SQL | undefined)[] = [];
 
   if (filtros.estado === 'activos') lista.push(eq(productos.activo, true));
@@ -108,5 +108,26 @@ export const productosRepository = {
       .where(eq(productos.id, id))
       .returning({ id: productos.id });
     return filas.length > 0;
+  },
+
+  async actualizarPrecios(
+    filtros: FiltrosActualizacionPrecios,
+    margenLista: number | null,
+    margenEfectivo: number | null,
+  ): Promise<{ actualizados: number; sinCosto: number }> {
+    const donde = and(condiciones(filtros), sql`${productos.precioCosto} is not null`);
+    const valores: { precioVenta?: SQL; precioEfectivo?: SQL } = {};
+    if (margenLista !== null) {
+      valores.precioVenta = sql`round(${productos.precioCosto} * (1 + ${margenLista} / 100), 2)`;
+    }
+    if (margenEfectivo !== null) {
+      valores.precioEfectivo = sql`round(${productos.precioCosto} * (1 + ${margenEfectivo} / 100), 2)`;
+    }
+    const actualizadas = await obtenerDb().update(productos).set(valores).where(donde).returning({ id: productos.id });
+    const [sinCosto] = await obtenerDb()
+      .select({ total: count() })
+      .from(productos)
+      .where(and(condiciones(filtros), sql`${productos.precioCosto} is null`));
+    return { actualizados: actualizadas.length, sinCosto: sinCosto?.total ?? 0 };
   },
 };

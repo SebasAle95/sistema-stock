@@ -4,6 +4,7 @@ import {
   tienePermiso,
   type DatosNuevaVenta,
   type FiltrosVentas,
+  tieneFuncionalidad,
   type Pagina,
   type Usuario,
   type Venta,
@@ -23,6 +24,7 @@ function aVenta(fila: FilaConItems): Venta {
     usuario: { id: fila.usuarioId, nombre: fila.usuarioNombre },
     total: fila.total,
     medioPago: fila.medioPago,
+    clienteId: fila.clienteId,
     montoRecibido: fila.montoRecibido,
     vuelto: fila.vuelto,
     anulada: fila.anulada,
@@ -41,6 +43,12 @@ function aVenta(fila: FilaConItems): Venta {
 
 export const ventasService = {
   async registrar(datos: DatosNuevaVenta, usuario: Usuario): Promise<Venta> {
+    if (datos.medioPago === 'cuenta_corriente' && !tieneFuncionalidad('cuenta-corriente')) {
+      throw errores.solicitudInvalida('La cuenta corriente no estÃ¡ habilitada para este cliente');
+    }
+    if (datos.medioPago === 'cuenta_corriente' && datos.clienteId && !(await ventasRepository.clienteActivo(datos.clienteId))) {
+      throw errores.noEncontrado('No existe el cliente seleccionado');
+    }
     // Precios y costos salen de la base, nunca de lo que mande el navegador.
     const productos = await ventasRepository.buscarProductos(datos.items.map((i) => i.productoId));
     const porId = new Map(productos.map((p) => [p.id, p]));
@@ -80,6 +88,7 @@ export const ventasService = {
     const id = await ventasRepository.registrar({
       usuarioId: usuario.id,
       medioPago: datos.medioPago,
+      clienteId: datos.clienteId,
       total,
       montoRecibido,
       vuelto,

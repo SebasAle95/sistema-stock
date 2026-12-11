@@ -27,12 +27,17 @@ export const esquemaNuevaVenta = z
       .min(1, 'El carrito está vacío')
       .max(100, 'Son demasiados productos para una venta'),
     medioPago: esquemaMedioDePago,
+    clienteId: z.uuid('Cliente invÃ¡lido').nullable().default(null),
     /** Con cuánto pagó el cliente (solo efectivo), para calcular el vuelto. */
     montoRecibido: esquemaDinero('Monto inválido').nullable().default(null),
   })
   .refine((datos) => new Set(datos.items.map((i) => i.productoId)).size === datos.items.length, {
     message: 'Hay productos repetidos',
     path: ['items'],
+  })
+  .refine((datos) => datos.medioPago === 'cuenta_corriente' ? Boolean(datos.clienteId) : !datos.clienteId, {
+    message: 'SeleccionÃ¡ un cliente para la cuenta corriente',
+    path: ['clienteId'],
   });
 
 export const esquemaAnularVenta = z.object({

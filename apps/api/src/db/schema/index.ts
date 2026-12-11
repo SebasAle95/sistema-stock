@@ -12,3 +12,4 @@ export * from './columnas';
 export * from './productos';
 export * from './usuarios';
 export * from './ventas';
+export * from './clientes';

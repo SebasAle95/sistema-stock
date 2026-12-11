@@ -3,6 +3,7 @@ import { Router } from 'express';
 import { requiereSesion } from './middlewares/autenticacion';
 import { authRoutes } from './modules/auth/auth.routes';
 import { cajaRoutes } from './modules/caja/caja.routes';
+import { clientesRoutes } from './modules/clientes/clientes.routes';
 import { categoriasRoutes } from './modules/categorias/categorias.routes';
 import { estadisticasRoutes } from './modules/estadisticas/estadisticas.routes';
 import { etiquetasRoutes } from './modules/etiquetas/etiquetas.routes';
@@ -30,6 +31,7 @@ rutas.use('/productos', productosRoutes);
 rutas.use('/stock', stockRoutes);
 rutas.use('/caja', cajaRoutes);
 rutas.use('/ventas', ventasRoutes);
+rutas.use('/clientes', clientesRoutes);
 rutas.use('/estadisticas', estadisticasRoutes);
 
 // --- Funcionalidades opcionales: solo existen en los clientes que las tienen prendidas ---

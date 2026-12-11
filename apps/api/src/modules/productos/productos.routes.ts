@@ -11,4 +11,5 @@ productosRoutes.get('/', productosController.listar);
 productosRoutes.get('/codigo/:codigo', productosController.buscarPorCodigo);
 productosRoutes.get('/:id', productosController.obtener);
 productosRoutes.post('/', gestionar, productosController.crear);
+productosRoutes.post('/actualizar-precios', gestionar, productosController.actualizarPrecios);
 productosRoutes.patch('/:id', gestionar, productosController.editar);
