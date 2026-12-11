@@ -34,13 +34,13 @@ export function CalculadorPrecios({ costo, alAplicarLista, alAplicarEfectivo }: 
         Calcular precios sobre el costo de {costo.toLocaleString('es-AR', { style: 'currency', currency: 'ARS' })}
       </Typography>
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
-        <TextField label="Margen lista %" value={margenLista} onChange={(e) => setMargenLista(e.target.value)} size="small" type="number" slotProps={{ htmlInput: { min: -99, step: 1 } }} fullWidth />
+        <TextField label="Margen lista %" value={margenLista} onChange={(e) => setMargenLista(e.target.value)} size="small" type="text" slotProps={{ htmlInput: { inputMode: 'decimal' } }} fullWidth />
         <Button variant="outlined" onClick={() => { const precio = precioCalculado(costo, margenLista); if (precio !== null && precio > 0) alAplicarLista(precio); }} disabled={!margenLista} sx={{ whiteSpace: 'nowrap' }}>
           Aplicar lista
         </Button>
         {alAplicarEfectivo && (
           <>
-            <TextField label="Margen efectivo %" value={margenEfectivo} onChange={(e) => setMargenEfectivo(e.target.value)} size="small" type="number" slotProps={{ htmlInput: { min: -99, step: 1 } }} fullWidth />
+            <TextField label="Margen efectivo %" value={margenEfectivo} onChange={(e) => setMargenEfectivo(e.target.value)} size="small" type="text" slotProps={{ htmlInput: { inputMode: 'decimal' } }} fullWidth />
             <Button variant="outlined" onClick={() => { const precio = precioCalculado(costo, margenEfectivo); if (precio !== null && precio > 0) alAplicarEfectivo(precio); }} disabled={!margenEfectivo} sx={{ whiteSpace: 'nowrap' }}>
               Aplicar efectivo
             </Button>

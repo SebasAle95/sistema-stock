@@ -79,8 +79,8 @@ export function DialogoActualizacionPrecios({ filtros, cantidadCoincidente, alCe
             Coinciden aproximadamente <strong>{cantidadCoincidente}</strong> productos ({resumenFiltros}). Solo se actualizan los que tienen costo cargado.
           </Typography>
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-            <TextField label="Margen precio de lista %" value={margenLista} onChange={(e) => setMargenLista(e.target.value)} type="number" fullWidth slotProps={{ htmlInput: { min: -99, max: 1000, step: 1 } }} helperText="Ejemplo: costo $10.000 + 50% = $15.000" />
-            <TextField label="Margen precio efectivo %" value={margenEfectivo} onChange={(e) => setMargenEfectivo(e.target.value)} type="number" fullWidth slotProps={{ htmlInput: { min: -99, max: 1000, step: 1 } }} helperText="Dejá vacío para conservarlo" />
+            <TextField label="Margen precio de lista %" value={margenLista} onChange={(e) => setMargenLista(e.target.value)} type="text" fullWidth slotProps={{ htmlInput: { inputMode: 'decimal' } }} helperText="Ejemplo: costo $10.000 + 50% = $15.000" />
+            <TextField label="Margen precio efectivo %" value={margenEfectivo} onChange={(e) => setMargenEfectivo(e.target.value)} type="text" fullWidth slotProps={{ htmlInput: { inputMode: 'decimal' } }} helperText="Dejá vacío para conservarlo" />
           </Stack>
           {mensaje && <Alert severity="error">{mensaje}</Alert>}
         </Stack>

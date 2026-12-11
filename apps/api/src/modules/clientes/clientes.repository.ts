@@ -1,7 +1,8 @@
 import type { DatosAjusteCuenta, DatosCliente, DatosPagoCuenta, FiltrosClientes } from '@stock/shared';
-import { and, asc, desc, eq, ilike, inArray, or, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, ilike, inArray, isNull, or, sql } from 'drizzle-orm';
 import { obtenerDb } from '../../db/client';
-import { clientes, movimientosCuenta, usuarios, ventas } from '../../db/schema';
+import { cajas, clientes, movimientosCaja, movimientosCuenta, usuarios, ventas } from '../../db/schema';
+import { MEDIO_EFECTIVO } from '@stock/shared';
 
 const saldoSql = sql<number>`coalesce(sum(case when ${movimientosCuenta.tipo} in ('venta', 'ajuste_debito') then ${movimientosCuenta.monto} else -${movimientosCuenta.monto} end), 0)::numeric`;
 
@@ -84,11 +85,22 @@ export const clientesRepository = {
 
   async registrarPago(clienteId: string, usuarioId: string, datos: DatosPagoCuenta) {
     return obtenerDb().transaction(async (tx) => {
-      const [cliente] = await tx.select({ id: clientes.id }).from(clientes).where(eq(clientes.id, clienteId)).for('update');
+      const [cliente] = await tx.select({ id: clientes.id, nombre: clientes.nombre }).from(clientes).where(eq(clientes.id, clienteId)).for('update');
       if (!cliente) return { error: 'No existe el cliente' as const };
       const [saldoFila] = await tx.select({ saldo: saldoSql }).from(movimientosCuenta).where(eq(movimientosCuenta.clienteId, clienteId));
       const saldo = Number(saldoFila?.saldo ?? 0);
       if (datos.monto > saldo) return { error: 'El pago supera el saldo pendiente' as const };
+      if (datos.medioPago === MEDIO_EFECTIVO) {
+        const [caja] = await tx.select({ id: cajas.id }).from(cajas).where(isNull(cajas.cerradaEn)).for('update');
+        if (!caja) return { error: 'No hay una caja abierta para registrar el pago en efectivo' as const };
+        await tx.insert(movimientosCaja).values({
+          cajaId: caja.id,
+          tipo: 'ingreso',
+          monto: datos.monto,
+          motivo: `Pago de cuenta corriente: ${cliente.nombre}`,
+          usuarioId,
+        });
+      }
       const [movimiento] = await tx.insert(movimientosCuenta).values({ clienteId, tipo: 'pago', monto: datos.monto, medioPago: datos.medioPago, nota: datos.nota, usuarioId }).returning();
       return { movimiento };
     });

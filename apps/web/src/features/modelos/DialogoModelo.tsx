@@ -271,7 +271,7 @@ export function DialogoModelo(props: Props) {
           sx={{ width: { xs: '100%', sm: 'calc(50% - 8px)' } }}
         />
       )}
-      {verCostos && numeros.precioCosto !== null && (
+      {verCostos && conPrecioEfectivo && numeros.precioCosto !== null && (
         <CalculadorPrecios
           costo={numeros.precioCosto}
           alAplicarLista={(precio) => cambiar('precioVenta', String(precio))}

@@ -118,10 +118,10 @@ export const productosRepository = {
     const donde = and(condiciones(filtros), sql`${productos.precioCosto} is not null`);
     const valores: { precioVenta?: SQL; precioEfectivo?: SQL } = {};
     if (margenLista !== null) {
-      valores.precioVenta = sql`round(${productos.precioCosto} * (1 + ${margenLista} / 100), 2)`;
+      valores.precioVenta = sql`round(${productos.precioCosto} * (100 + ${margenLista}) / 100, 2)`;
     }
     if (margenEfectivo !== null) {
-      valores.precioEfectivo = sql`round(${productos.precioCosto} * (1 + ${margenEfectivo} / 100), 2)`;
+      valores.precioEfectivo = sql`round(${productos.precioCosto} * (100 + ${margenEfectivo}) / 100, 2)`;
     }
     const actualizadas = await obtenerDb().update(productos).set(valores).where(donde).returning({ id: productos.id });
     const [sinCosto] = await obtenerDb()

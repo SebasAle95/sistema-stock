@@ -81,6 +81,7 @@ const MONO = { fontFamily: 'ui-monospace, Consolas, monospace' };
 
 /** Indumentaria: los productos se agrupan en modelos con talles y colores. */
 const conVariantes = tieneFuncionalidad('variantes');
+const conPrecioEfectivo = tieneFuncionalidad('precio-efectivo');
 
 type Vista = 'modelos' | 'articulos';
 
@@ -190,9 +191,9 @@ export function PantallaProductos() {
           puedeGestionar &&
           (conVariantes ? (
             <Stack direction="row" sx={{ flexWrap: { xs: 'wrap', lg: 'nowrap' }, gap: 1, flexShrink: 0 }}>
-              <Button variant="outlined" startIcon={<PriceChangeOutlinedIcon />} onClick={() => setDialogo({ tipo: 'actualizarPrecios' })}>
+              {conPrecioEfectivo && <Button variant="outlined" startIcon={<PriceChangeOutlinedIcon />} onClick={() => setDialogo({ tipo: 'actualizarPrecios' })}>
                 Precios por porcentaje
-              </Button>
+              </Button>}
               <Button variant="outlined" startIcon={<CategoryOutlinedIcon />} onClick={() => setDialogo({ tipo: 'categorias' })}>
                 Categorías
               </Button>
@@ -207,9 +208,9 @@ export function PantallaProductos() {
             </Stack>
           ) : (
             <Stack direction="row" spacing={1}>
-              <Button variant="outlined" startIcon={<PriceChangeOutlinedIcon />} onClick={() => setDialogo({ tipo: 'actualizarPrecios' })}>
+              {conPrecioEfectivo && <Button variant="outlined" startIcon={<PriceChangeOutlinedIcon />} onClick={() => setDialogo({ tipo: 'actualizarPrecios' })}>
                 Precios por porcentaje
-              </Button>
+              </Button>}
               <Button variant="outlined" startIcon={<CategoryOutlinedIcon />} onClick={() => setDialogo({ tipo: 'categorias' })}>
                 Categorías
               </Button>

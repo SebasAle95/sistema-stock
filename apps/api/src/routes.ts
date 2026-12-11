@@ -31,7 +31,7 @@ rutas.use('/productos', productosRoutes);
 rutas.use('/stock', stockRoutes);
 rutas.use('/caja', cajaRoutes);
 rutas.use('/ventas', ventasRoutes);
-rutas.use('/clientes', clientesRoutes);
+if (tieneFuncionalidad('cuenta-corriente')) rutas.use('/clientes', clientesRoutes);
 rutas.use('/estadisticas', estadisticasRoutes);
 
 // --- Funcionalidades opcionales: solo existen en los clientes que las tienen prendidas ---

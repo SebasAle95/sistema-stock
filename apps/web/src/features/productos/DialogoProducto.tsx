@@ -253,7 +253,7 @@ export function DialogoProducto({ producto, codigoInicial, categorias, alCrearCa
                 />
               </Stack>
             )}
-            {numeros.precioCosto !== null && (
+            {conPrecioEfectivo && numeros.precioCosto !== null && (
               <CalculadorPrecios
                 costo={numeros.precioCosto}
                 alAplicarLista={(precio) => cambiar('precioVenta', String(precio))}
