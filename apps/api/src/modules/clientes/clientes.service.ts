@@ -26,8 +26,8 @@ function resumen(fila: any): ClienteResumen {
 
 export const clientesService = {
   async listar(filtros: FiltrosClientes) {
-    const items = (await clientesRepository.listar(filtros)).map(resumen);
-    return { items, total: items.length, pagina: filtros.pagina, porPagina: filtros.porPagina };
+    const { items, total } = await clientesRepository.listar(filtros);
+    return { items: items.map(resumen), total, pagina: filtros.pagina, porPagina: filtros.porPagina };
   },
 
   async sugerenciasNombre(nombre: string) {

@@ -1,5 +1,5 @@
 import type { DatosAjusteCuenta, DatosCliente, DatosPagoCuenta, FiltrosClientes } from '@stock/shared';
-import { and, asc, desc, eq, ilike, inArray, isNull, or, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, ilike, inArray, isNull, or, sql } from 'drizzle-orm';
 import { obtenerDb } from '../../db/client';
 import { cajas, clientes, movimientosCaja, movimientosCuenta, usuarios, ventas } from '../../db/schema';
 import { MEDIO_EFECTIVO } from '@stock/shared';
@@ -12,22 +12,30 @@ export const clientesRepository = {
       eq(clientes.activo, true),
       filtros.buscar ? or(ilike(clientes.nombre, `%${filtros.buscar}%`), ilike(clientes.cuit, `%${filtros.buscar}%`), ilike(clientes.numeroDocumento, `%${filtros.buscar}%`)) : undefined,
     );
+    // El filtro de saldo va en SQL (antes de paginar): filtrar después dejaba páginas incompletas.
+    const teniendo = filtros.soloConSaldo ? sql`${saldoSql} > 0` : undefined;
     const filas = await obtenerDb()
       .select({ cliente: clientes, saldo: saldoSql })
       .from(clientes)
       .leftJoin(movimientosCuenta, eq(movimientosCuenta.clienteId, clientes.id))
       .where(donde)
       .groupBy(clientes.id)
+      .having(teniendo)
       .orderBy(asc(clientes.nombreNormalizado))
       .limit(filtros.porPagina)
       .offset((filtros.pagina - 1) * filtros.porPagina);
-    const filtradas = filtros.soloConSaldo ? filas.filter((f) => Number(f.saldo) > 0) : filas;
-    return filtradas.map((f) => ({ ...f.cliente, saldo: Number(f.saldo) }));
-  },
 
-  async contar(filtros: FiltrosClientes) {
-    const filas = await this.listar({ ...filtros, pagina: 1, porPagina: 100 });
-    return filas.length;
+    const coincidentes = obtenerDb()
+      .select({ id: clientes.id })
+      .from(clientes)
+      .leftJoin(movimientosCuenta, eq(movimientosCuenta.clienteId, clientes.id))
+      .where(donde)
+      .groupBy(clientes.id)
+      .having(teniendo)
+      .as('coincidentes');
+    const [totales] = await obtenerDb().select({ total: count() }).from(coincidentes);
+
+    return { items: filas.map((f) => ({ ...f.cliente, saldo: Number(f.saldo) })), total: totales?.total ?? 0 };
   },
 
   async buscarPorId(id: string) {
@@ -44,6 +52,8 @@ export const clientesRepository = {
   },
 
   async buscarPorIdentidad(cuit: string | null, tipoDocumento: string | null, numeroDocumento: string | null, exceptoId?: string) {
+    // Sin CUIT ni documento no hay con qué comparar: si no, cualquier cliente activo contaba como duplicado.
+    if (!cuit && !(tipoDocumento && numeroDocumento)) return [];
     return obtenerDb()
       .select({ id: clientes.id, nombre: clientes.nombre })
       .from(clientes)

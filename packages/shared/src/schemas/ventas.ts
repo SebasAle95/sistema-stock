@@ -8,6 +8,8 @@ export const esquemaMedioDePago = z
   .refine((id) => negocio.mediosDePago.some((m) => m.id === id), 'Elegí un medio de pago válido');
 
 export const MEDIO_EFECTIVO = 'efectivo';
+/** Funcionalidad "cuenta-corriente": la venta queda a cuenta del cliente, sin cobrarse en el momento. */
+export const MEDIO_CUENTA_CORRIENTE = 'cuenta_corriente';
 
 /** "mercado_pago" → "Mercado Pago" */
 export function nombreMedioDePago(id: string): string {
@@ -27,7 +29,7 @@ export const esquemaNuevaVenta = z
       .min(1, 'El carrito está vacío')
       .max(100, 'Son demasiados productos para una venta'),
     medioPago: esquemaMedioDePago,
-    clienteId: z.uuid('Cliente invÃ¡lido').nullable().default(null),
+    clienteId: z.uuid('Cliente inválido').nullable().default(null),
     /** Con cuánto pagó el cliente (solo efectivo), para calcular el vuelto. */
     montoRecibido: esquemaDinero('Monto inválido').nullable().default(null),
   })
@@ -36,7 +38,7 @@ export const esquemaNuevaVenta = z
     path: ['items'],
   })
   .refine((datos) => datos.medioPago === 'cuenta_corriente' ? Boolean(datos.clienteId) : !datos.clienteId, {
-    message: 'SeleccionÃ¡ un cliente para la cuenta corriente',
+    message: 'Seleccioná un cliente para la cuenta corriente',
     path: ['clienteId'],
   });
 

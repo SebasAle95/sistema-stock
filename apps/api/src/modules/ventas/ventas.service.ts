@@ -44,7 +44,7 @@ function aVenta(fila: FilaConItems): Venta {
 export const ventasService = {
   async registrar(datos: DatosNuevaVenta, usuario: Usuario): Promise<Venta> {
     if (datos.medioPago === 'cuenta_corriente' && !tieneFuncionalidad('cuenta-corriente')) {
-      throw errores.solicitudInvalida('La cuenta corriente no estÃ¡ habilitada para este cliente');
+      throw errores.solicitudInvalida('La cuenta corriente no está habilitada para este cliente');
     }
     if (datos.medioPago === 'cuenta_corriente' && datos.clienteId && !(await ventasRepository.clienteActivo(datos.clienteId))) {
       throw errores.noEncontrado('No existe el cliente seleccionado');

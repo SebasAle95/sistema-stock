@@ -1,6 +1,6 @@
 import type { FiltrosActualizacionPrecios, FiltrosProductos } from '@stock/shared';
 import { normalizarParaBusqueda } from '@stock/shared';
-import { and, asc, count, eq, getTableColumns, isNull, like, ne, or, sql, type SQL } from 'drizzle-orm';
+import { and, asc, count, eq, getTableColumns, inArray, isNull, like, ne, or, sql, type SQL } from 'drizzle-orm';
 import { obtenerDb } from '../../db/client';
 import { categorias, modelos, movimientosStock, productos, type NuevaFilaProducto } from '../../db/schema';
 
@@ -123,7 +123,23 @@ export const productosRepository = {
     if (margenEfectivo !== null) {
       valores.precioEfectivo = sql`round(${productos.precioCosto} * (100 + ${margenEfectivo}) / 100, 2)`;
     }
-    const actualizadas = await obtenerDb().update(productos).set(valores).where(donde).returning({ id: productos.id });
+    const actualizadas = await obtenerDb().transaction(async (tx) => {
+      const filas = await tx.update(productos).set(valores).where(donde).returning({ id: productos.id, modeloId: productos.modeloId });
+
+      // El modelo guarda el precio con que se crean sus combinaciones y el que muestra la vista "Por modelo":
+      // toma el nuevo precio de sus combinaciones actualizadas (el más alto, si quedaron distintos).
+      const ids = filas.map((f) => f.id);
+      const modeloIds = [...new Set(filas.flatMap((f) => (f.modeloId ? [f.modeloId] : [])))];
+      if (modeloIds.length > 0) {
+        const deSusCombinaciones = (columna: typeof productos.precioVenta | typeof productos.precioEfectivo) =>
+          sql`(select max(${columna}) from ${productos} where ${productos.modeloId} = "modelos"."id" and ${inArray(productos.id, ids)})`;
+        const valoresModelo: { precioVenta?: SQL; precioEfectivo?: SQL } = {};
+        if (margenLista !== null) valoresModelo.precioVenta = deSusCombinaciones(productos.precioVenta);
+        if (margenEfectivo !== null) valoresModelo.precioEfectivo = deSusCombinaciones(productos.precioEfectivo);
+        await tx.update(modelos).set(valoresModelo).where(inArray(modelos.id, modeloIds));
+      }
+      return filas;
+    });
     const [sinCosto] = await obtenerDb()
       .select({ total: count() })
       .from(productos)
