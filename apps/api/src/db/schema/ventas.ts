@@ -4,6 +4,7 @@ import { boolean, index, integer, pgEnum, pgTable, text, uniqueIndex, uuid } fro
 import { dinero, fecha } from './columnas';
 import { productos } from './productos';
 import { usuarios } from './usuarios';
+import { clientes } from './clientes';
 
 /**
  * Turnos de caja. Solo puede haber una abierta a la vez (se vende desde una sola
@@ -73,6 +74,7 @@ export const ventas = pgTable(
       .notNull()
       .references(() => usuarios.id, { onDelete: 'restrict' }),
     total: dinero().notNull(),
+    clienteId: uuid().references(() => clientes.id, { onDelete: 'restrict' }),
     /** Id de `negocio.mediosDePago` (efectivo, transferencia, mercado_pago...). */
     medioPago: text().notNull(),
     montoRecibido: dinero(),

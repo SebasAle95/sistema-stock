@@ -30,6 +30,7 @@ import { useRef, useState, type FormEvent } from 'react';
 import { CampoDinero } from '@/components/CampoDinero';
 import { api, ErrorDeApi, mensajeDeError } from '@/lib/apiClient';
 import { SelectorCategoria } from './SelectorCategoria';
+import { CalculadorPrecios } from './CalculadorPrecios';
 
 interface Props {
   /** Producto a editar. Si no se pasa, se crea uno nuevo. */
@@ -251,6 +252,13 @@ export function DialogoProducto({ producto, codigoInicial, categorias, alCrearCa
                   helperText={errores.precioCosto ?? 'Opcional. Solo lo ven los administradores.'}
                 />
               </Stack>
+            )}
+            {conPrecioEfectivo && numeros.precioCosto !== null && (
+              <CalculadorPrecios
+                costo={numeros.precioCosto}
+                alAplicarLista={(precio) => cambiar('precioVenta', String(precio))}
+                alAplicarEfectivo={conPrecioEfectivo ? (precio) => cambiar('precioEfectivo', String(precio)) : undefined}
+              />
             )}
             <Ganancia venta={numeros.precioVenta} costo={numeros.precioCosto} />
 

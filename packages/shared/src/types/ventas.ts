@@ -22,6 +22,7 @@ export interface Venta {
   usuario: Referencia;
   total: number;
   medioPago: string;
+  clienteId: string | null;
   montoRecibido: number | null;
   vuelto: number | null;
   anulada: boolean;

@@ -1,7 +1,7 @@
 import type { FiltrosVentas } from '@stock/shared';
 import { and, asc, desc, eq, getTableColumns, inArray, isNull, sql } from 'drizzle-orm';
 import { obtenerDb } from '../../db/client';
-import { cajas, movimientosStock, productos, usuarios, ventaItems, ventas } from '../../db/schema';
+import { cajas, clientes, movimientosCuenta, movimientosStock, productos, usuarios, ventaItems, ventas } from '../../db/schema';
 import { entreFechas } from '../../utils/fechas';
 import { cajaCerrada } from '../caja/caja.service';
 
@@ -18,6 +18,7 @@ export interface LineaVenta {
 interface NuevaVenta {
   usuarioId: string;
   medioPago: string;
+  clienteId: string | null;
   total: number;
   montoRecibido: number | null;
   vuelto: number | null;
@@ -37,6 +38,11 @@ async function conItems<T extends { id: string }>(filas: T[]) {
 }
 
 export const ventasRepository = {
+  async clienteActivo(id: string) {
+    const [cliente] = await obtenerDb().select({ id: clientes.id }).from(clientes).where(and(eq(clientes.id, id), eq(clientes.activo, true))).limit(1);
+    return cliente;
+  },
+
   buscarProductos(ids: string[]) {
     return obtenerDb()
       .select({
@@ -69,6 +75,7 @@ export const ventasRepository = {
           usuarioId: venta.usuarioId,
           total: venta.total,
           medioPago: venta.medioPago,
+          clienteId: venta.clienteId,
           montoRecibido: venta.montoRecibido,
           vuelto: venta.vuelto,
         })
@@ -86,6 +93,16 @@ export const ventasRepository = {
           subtotal: l.subtotal,
         })),
       );
+
+      if (venta.medioPago === 'cuenta_corriente' && venta.clienteId) {
+        await tx.insert(movimientosCuenta).values({
+          clienteId: venta.clienteId,
+          ventaId: creada.id,
+          tipo: 'venta',
+          monto: venta.total,
+          usuarioId: venta.usuarioId,
+        });
+      }
 
       for (const linea of venta.lineas.filter((l) => l.controlaStock)) {
         const [producto] = await tx
@@ -145,7 +162,7 @@ export const ventasRepository = {
   async anular(ventaId: string, usuarioId: string, motivo: string): Promise<string | null> {
     return obtenerDb().transaction(async (tx) => {
       const [venta] = await tx
-        .select({ anulada: ventas.anulada, cajaCerrada: cajas.cerradaEn })
+        .select({ anulada: ventas.anulada, cajaCerrada: cajas.cerradaEn, clienteId: ventas.clienteId, medioPago: ventas.medioPago, total: ventas.total })
         .from(ventas)
         .innerJoin(cajas, eq(ventas.cajaId, cajas.id))
         .where(eq(ventas.id, ventaId))
@@ -158,6 +175,17 @@ export const ventasRepository = {
         .update(ventas)
         .set({ anulada: true, anuladaPor: usuarioId, anuladaEn: new Date(), motivoAnulacion: motivo })
         .where(eq(ventas.id, ventaId));
+
+      if (venta.medioPago === 'cuenta_corriente' && venta.clienteId) {
+        await tx.insert(movimientosCuenta).values({
+          clienteId: venta.clienteId,
+          ventaId,
+          tipo: 'anulacion_venta',
+          monto: venta.total,
+          nota: motivo,
+          usuarioId,
+        });
+      }
 
       const descontados = await tx
         .select({ productoId: movimientosStock.productoId, cantidad: movimientosStock.cantidad })

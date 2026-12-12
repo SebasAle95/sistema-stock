@@ -11,8 +11,10 @@ import { formatearMoneda, formatearPorcentaje, negocio, nombreMedioDePago, type 
  * El color sigue al medio de pago según su lugar en la configuración, nunca según
  * cuánto se vendió: efectivo siempre es azul aunque un día venda menos.
  */
-const CLAROS = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4'];
-const OSCUROS = ['#3987e5', '#d95926', '#199e70', '#c98500', '#d55181'];
+const CLAROS = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#6b6b6b'];
+const OSCUROS = ['#3987e5', '#d95926', '#199e70', '#c98500', '#d55181', '#b0b0b0'];
+// El 6.º (gris) es la cuenta corriente en Bella: lo fiado, plata que todavía no entró. Es el único tono que se
+// distingue de los otros cinco con visión normal (ΔE ≥ 16) y con daltonismo (ΔE ≥ 11), en claro y en oscuro.
 
 const variable = (medio: string) => `--medio-${Math.max(0, negocio.mediosDePago.findIndex((m) => m.id === medio))}`;
 
