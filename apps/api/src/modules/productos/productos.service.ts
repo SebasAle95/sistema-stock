@@ -1,6 +1,7 @@
 import {
   normalizarParaBusqueda,
   type DatosCrearProducto,
+  type DatosActualizarPrecios,
   type DatosEditarProducto,
   type FiltrosProductos,
   type Pagina,
@@ -86,5 +87,9 @@ export const productosService = {
     });
     if (!actualizado) throw errores.noEncontrado('No existe el producto');
     return this.obtener(id, usuario);
+  },
+
+  async actualizarPrecios(datos: DatosActualizarPrecios) {
+    return productosRepository.actualizarPrecios(datos.filtros, datos.margenLista, datos.margenEfectivo);
   },
 };

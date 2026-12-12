@@ -35,6 +35,7 @@ export const GRUPOS_DE_PERMISOS = [
   { id: 'stock', nombre: 'Stock' },
   { id: 'estadisticas', nombre: 'Estadísticas' },
   { id: 'usuarios', nombre: 'Usuarios' },
+  { id: 'clientes', nombre: 'Clientes y cuentas corrientes' },
 ] as const;
 export type GrupoDePermisos = (typeof GRUPOS_DE_PERMISOS)[number]['id'];
 
@@ -124,6 +125,30 @@ const catalogo = {
     roles: ['administrador'],
     // Quien gestiona usuarios podría darse cualquier permiso: es solo de administradores.
     asignable: false,
+  },
+  'clientes.ver': {
+    grupo: 'clientes',
+    nombre: 'Consultar clientes y saldos',
+    descripcion: 'Buscar clientes y consultar sus cuentas corrientes.',
+    roles: ['administrador', 'vendedor'],
+  },
+  'clientes.gestionar': {
+    grupo: 'clientes',
+    nombre: 'Gestionar clientes',
+    descripcion: 'Crear y editar clientes, CUIT y documentos.',
+    roles: ['administrador'],
+  },
+  'cuentas_corrientes.cobrar': {
+    grupo: 'clientes',
+    nombre: 'Registrar pagos de cuentas corrientes',
+    descripcion: 'Registrar pagos parciales o totales de clientes.',
+    roles: ['administrador', 'vendedor'],
+  },
+  'cuentas_corrientes.ajustar': {
+    grupo: 'clientes',
+    nombre: 'Ajustar cuentas corrientes',
+    descripcion: 'Registrar ajustes manuales con motivo.',
+    roles: ['administrador'],
   },
 } as const satisfies Record<string, DefinicionPermiso>;
 

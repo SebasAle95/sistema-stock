@@ -1,5 +1,6 @@
 import type { SvgIconComponent } from '@mui/icons-material';
 import AccountBalanceWalletOutlinedIcon from '@mui/icons-material/AccountBalanceWalletOutlined';
+import PeopleAltOutlinedIcon from '@mui/icons-material/PeopleAltOutlined';
 import HistoryOutlinedIcon from '@mui/icons-material/HistoryOutlined';
 import HomeOutlinedIcon from '@mui/icons-material/HomeOutlined';
 import InsightsOutlinedIcon from '@mui/icons-material/InsightsOutlined';
@@ -34,6 +35,7 @@ export const navegacionPrincipal: ItemNavegacion[] = [
   { titulo: 'Ventas', ruta: '/ventas', Icono: ReceiptLongOutlinedIcon, permiso: 'ventas.registrar' },
   { titulo: 'Caja', ruta: '/caja', Icono: AccountBalanceWalletOutlinedIcon, permiso: 'caja.operar' },
   { titulo: 'Productos', ruta: '/productos', Icono: LocalMallOutlinedIcon },
+  { titulo: 'Clientes', ruta: '/clientes', Icono: PeopleAltOutlinedIcon, permiso: 'clientes.ver', funcionalidad: 'cuenta-corriente' },
   {
     titulo: 'Etiquetas',
     ruta: '/etiquetas',

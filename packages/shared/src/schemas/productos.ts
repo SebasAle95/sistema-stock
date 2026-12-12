@@ -76,6 +76,28 @@ export const esquemaFiltrosProductos = esquemaPaginacion.extend({
   accesoRapido: z.stringbool().default(false),
 });
 
+/** Filtros que se aplican a una actualización masiva, sin paginación. */
+export const esquemaFiltrosActualizacionPrecios = z.object({
+  buscar: z.string().trim().max(100).optional(),
+  categoriaId: z.union([z.uuid(), z.literal('sin')]).optional(),
+  estado: z.enum(ESTADOS_FILTRO_PRODUCTOS).default('activos'),
+  stockBajo: z.boolean().default(false),
+  accesoRapido: z.boolean().default(false),
+});
+
+const esquemaPorcentajePrecio = z.number().finite().min(-99, 'No puede ser menor a -99%').max(1000, 'No puede superar el 1000%');
+
+/** Recalcula precios sobre el costo actual de los productos seleccionados. */
+export const esquemaActualizarPrecios = z
+  .object({
+    filtros: esquemaFiltrosActualizacionPrecios,
+    margenLista: esquemaPorcentajePrecio.nullable().default(null),
+    margenEfectivo: esquemaPorcentajePrecio.nullable().default(null),
+  })
+  .refine((datos) => datos.margenLista !== null || datos.margenEfectivo !== null, {
+    message: 'Indicá al menos un porcentaje',
+  });
+
 export const esquemaCodigoParam = z.object({
   codigo: esquemaCodigoBarras.min(1, 'Código vacío'),
 });
@@ -84,3 +106,5 @@ export type DatosCrearProducto = z.infer<typeof esquemaCrearProducto>;
 export type DatosEditarProducto = z.infer<typeof esquemaEditarProducto>;
 export type FiltrosProductos = z.infer<typeof esquemaFiltrosProductos>;
 export type EstadoFiltroProductos = (typeof ESTADOS_FILTRO_PRODUCTOS)[number];
+export type FiltrosActualizacionPrecios = z.infer<typeof esquemaFiltrosActualizacionPrecios>;
+export type DatosActualizarPrecios = z.infer<typeof esquemaActualizarPrecios>;

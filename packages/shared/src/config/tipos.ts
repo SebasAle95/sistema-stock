@@ -22,6 +22,7 @@ export const FUNCIONALIDADES = [
   'ingreso-con-correo',
   /** Inicio con la caja y las ventas del día, lo que falta de stock y lo más vendido de la semana. */
   'inicio-completo',
+  'cuenta-corriente',
 ] as const;
 
 export type Funcionalidad = (typeof FUNCIONALIDADES)[number];

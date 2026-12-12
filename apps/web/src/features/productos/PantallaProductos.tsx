@@ -7,6 +7,7 @@ import GridViewOutlinedIcon from '@mui/icons-material/GridViewOutlined';
 import QrCodeScannerIcon from '@mui/icons-material/QrCodeScanner';
 import SearchIcon from '@mui/icons-material/Search';
 import TuneIcon from '@mui/icons-material/Tune';
+import PriceChangeOutlinedIcon from '@mui/icons-material/PriceChangeOutlined';
 import Alert, { type AlertColor } from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -36,6 +37,7 @@ import {
   formatearMoneda,
   tieneFuncionalidad,
   type Categoria,
+  type FiltrosActualizacionPrecios,
   type EstadoFiltroProductos,
   type Modelo,
   type Pagina,
@@ -57,6 +59,7 @@ import { api, ErrorDeApi, mensajeDeError } from '@/lib/apiClient';
 import { ChipStock } from './ChipStock';
 import { DialogoCategorias } from './DialogoCategorias';
 import { DialogoProducto } from './DialogoProducto';
+import { DialogoActualizacionPrecios } from './DialogoActualizacionPrecios';
 import { Precio } from './Precio';
 
 type Dialogo =
@@ -66,6 +69,7 @@ type Dialogo =
   | { tipo: 'ajustar'; producto: Producto }
   | { tipo: 'nuevoModelo' }
   | { tipo: 'curva'; modeloId: string }
+  | { tipo: 'actualizarPrecios' }
   | null;
 
 interface Aviso {
@@ -77,6 +81,7 @@ const MONO = { fontFamily: 'ui-monospace, Consolas, monospace' };
 
 /** Indumentaria: los productos se agrupan en modelos con talles y colores. */
 const conVariantes = tieneFuncionalidad('variantes');
+const conPrecioEfectivo = tieneFuncionalidad('precio-efectivo');
 
 type Vista = 'modelos' | 'articulos';
 
@@ -110,6 +115,13 @@ export function PantallaProductos() {
   const categorias = useConsulta<Categoria[]>('/categorias');
   const listaCategorias = categorias.datos ?? [];
   const hayFiltros = Boolean(buscar || categoriaId || soloStockBajo || estado !== 'activos');
+  const filtrosPrecios: FiltrosActualizacionPrecios = {
+    buscar: buscar || undefined,
+    categoriaId: categoriaId || undefined,
+    estado,
+    stockBajo: soloStockBajo,
+    accesoRapido: false,
+  };
 
   /** Lo que pasa al leer un código con la pistola (o escribirlo y apretar Enter). */
   const procesarCodigo = useCallback(
@@ -179,6 +191,9 @@ export function PantallaProductos() {
           puedeGestionar &&
           (conVariantes ? (
             <Stack direction="row" sx={{ flexWrap: { xs: 'wrap', lg: 'nowrap' }, gap: 1, flexShrink: 0 }}>
+              {conPrecioEfectivo && <Button variant="outlined" startIcon={<PriceChangeOutlinedIcon />} onClick={() => setDialogo({ tipo: 'actualizarPrecios' })}>
+                Precios por porcentaje
+              </Button>}
               <Button variant="outlined" startIcon={<CategoryOutlinedIcon />} onClick={() => setDialogo({ tipo: 'categorias' })}>
                 Categorías
               </Button>
@@ -193,6 +208,9 @@ export function PantallaProductos() {
             </Stack>
           ) : (
             <Stack direction="row" spacing={1}>
+              {conPrecioEfectivo && <Button variant="outlined" startIcon={<PriceChangeOutlinedIcon />} onClick={() => setDialogo({ tipo: 'actualizarPrecios' })}>
+                Precios por porcentaje
+              </Button>}
               <Button variant="outlined" startIcon={<CategoryOutlinedIcon />} onClick={() => setDialogo({ tipo: 'categorias' })}>
                 Categorías
               </Button>
@@ -494,6 +512,19 @@ export function PantallaProductos() {
             productos.recargar();
           }}
           alCerrar={cerrarDialogo}
+        />
+      )}
+      {dialogo?.tipo === 'actualizarPrecios' && (
+        <DialogoActualizacionPrecios
+          filtros={filtrosPrecios}
+          cantidadCoincidente={vista === 'articulos' ? productos.datos?.total ?? 0 : modelos.datos?.total ?? 0}
+          alCerrar={cerrarDialogo}
+          alTerminar={(mensaje) => {
+            cerrarDialogo();
+            setAviso({ severidad: 'success', mensaje });
+            productos.recargar();
+            modelos.recargar();
+          }}
         />
       )}
 

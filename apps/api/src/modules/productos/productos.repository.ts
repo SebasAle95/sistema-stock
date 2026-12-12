@@ -1,6 +1,6 @@
-import type { FiltrosProductos } from '@stock/shared';
+import type { FiltrosActualizacionPrecios, FiltrosProductos } from '@stock/shared';
 import { normalizarParaBusqueda } from '@stock/shared';
-import { and, asc, count, eq, getTableColumns, isNull, like, ne, or, sql, type SQL } from 'drizzle-orm';
+import { and, asc, count, eq, getTableColumns, inArray, isNull, like, ne, or, sql, type SQL } from 'drizzle-orm';
 import { obtenerDb } from '../../db/client';
 import { categorias, modelos, movimientosStock, productos, type NuevaFilaProducto } from '../../db/schema';
 
@@ -17,7 +17,7 @@ function escaparLike(texto: string): string {
   return texto.replace(/[\\%_]/g, (c) => `\\${c}`);
 }
 
-function condiciones(filtros: FiltrosProductos): SQL | undefined {
+function condiciones(filtros: Pick<FiltrosProductos, 'estado' | 'categoriaId' | 'stockBajo' | 'accesoRapido' | 'buscar'>): SQL | undefined {
   const lista: (SQL | undefined)[] = [];
 
   if (filtros.estado === 'activos') lista.push(eq(productos.activo, true));
@@ -108,5 +108,42 @@ export const productosRepository = {
       .where(eq(productos.id, id))
       .returning({ id: productos.id });
     return filas.length > 0;
+  },
+
+  async actualizarPrecios(
+    filtros: FiltrosActualizacionPrecios,
+    margenLista: number | null,
+    margenEfectivo: number | null,
+  ): Promise<{ actualizados: number; sinCosto: number }> {
+    const donde = and(condiciones(filtros), sql`${productos.precioCosto} is not null`);
+    const valores: { precioVenta?: SQL; precioEfectivo?: SQL } = {};
+    if (margenLista !== null) {
+      valores.precioVenta = sql`round(${productos.precioCosto} * (100 + ${margenLista}) / 100, 2)`;
+    }
+    if (margenEfectivo !== null) {
+      valores.precioEfectivo = sql`round(${productos.precioCosto} * (100 + ${margenEfectivo}) / 100, 2)`;
+    }
+    const actualizadas = await obtenerDb().transaction(async (tx) => {
+      const filas = await tx.update(productos).set(valores).where(donde).returning({ id: productos.id, modeloId: productos.modeloId });
+
+      // El modelo guarda el precio con que se crean sus combinaciones y el que muestra la vista "Por modelo":
+      // toma el nuevo precio de sus combinaciones actualizadas (el más alto, si quedaron distintos).
+      const ids = filas.map((f) => f.id);
+      const modeloIds = [...new Set(filas.flatMap((f) => (f.modeloId ? [f.modeloId] : [])))];
+      if (modeloIds.length > 0) {
+        const deSusCombinaciones = (columna: typeof productos.precioVenta | typeof productos.precioEfectivo) =>
+          sql`(select max(${columna}) from ${productos} where ${productos.modeloId} = "modelos"."id" and ${inArray(productos.id, ids)})`;
+        const valoresModelo: { precioVenta?: SQL; precioEfectivo?: SQL } = {};
+        if (margenLista !== null) valoresModelo.precioVenta = deSusCombinaciones(productos.precioVenta);
+        if (margenEfectivo !== null) valoresModelo.precioEfectivo = deSusCombinaciones(productos.precioEfectivo);
+        await tx.update(modelos).set(valoresModelo).where(inArray(modelos.id, modeloIds));
+      }
+      return filas;
+    });
+    const [sinCosto] = await obtenerDb()
+      .select({ total: count() })
+      .from(productos)
+      .where(and(condiciones(filtros), sql`${productos.precioCosto} is null`));
+    return { actualizados: actualizadas.length, sinCosto: sinCosto?.total ?? 0 };
   },
 };

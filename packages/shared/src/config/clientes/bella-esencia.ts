@@ -15,6 +15,7 @@ export const bellaEsencia: ConfigNegocio = {
     { id: 'credito', nombre: 'Crédito' },
     { id: 'transferencia', nombre: 'Transferencia' },
     { id: 'mercado_pago', nombre: 'Mercado Pago' },
+    { id: 'cuenta_corriente', nombre: 'Cuenta corriente' },
   ],
   // Provisorio: foto de perfil de Instagram (150 px). Reemplazar por el archivo original de la marca.
   logo: { src: '/clientes/bella-esencia/logo.png', alt: 'Bella Esencia, moda que nace de vos' },
@@ -30,5 +31,5 @@ export const bellaEsencia: ConfigNegocio = {
     sinStock: 'Para lo que no se cuenta por unidades (un arreglo, un envoltorio de regalo): no lleva stock.',
     botonRapido: 'Para lo que se cobra seguido y no lleva etiqueta: bolsas de regalo, arreglos.',
   },
-  funcionalidades: ['variantes', 'etiquetas', 'devoluciones', 'permisos', 'logo-a-inicio', 'precio-efectivo', 'ingreso-con-correo', 'inicio-completo'],
+  funcionalidades: ['variantes', 'etiquetas', 'devoluciones', 'permisos', 'logo-a-inicio', 'precio-efectivo', 'ingreso-con-correo', 'inicio-completo', 'cuenta-corriente'],
 };

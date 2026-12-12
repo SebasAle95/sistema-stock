@@ -1,6 +1,7 @@
 import {
   esquemaCodigoParam,
   esquemaCrearProducto,
+  esquemaActualizarPrecios,
   esquemaEditarProducto,
   esquemaFiltrosProductos,
   esquemaId,
@@ -35,5 +36,10 @@ export const productosController = {
     const { id } = esquemaId.parse(req.params);
     const cambios = esquemaEditarProducto.parse(req.body);
     responder(res, await productosService.editar(id, cambios, usuarioActual(req)));
+  },
+
+  async actualizarPrecios(req: Request, res: Response) {
+    const datos = esquemaActualizarPrecios.parse(req.body);
+    responder(res, await productosService.actualizarPrecios(datos));
   },
 };
